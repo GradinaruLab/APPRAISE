@@ -1620,7 +1620,7 @@
     "cumulative_japanfold_test_spend_usd": 0.219754,
     "cumulative_japanfold_test_budget_usd": 10
   },
-  "current_release": {
+  "previous_release_1_8_0": {
     "version": "1.8.0",
     "as_of": "2026-12-11",
     "status": "published_and_artifacts_verified",
@@ -1720,6 +1720,62 @@
         "catalog": "JapanFold public API",
         "prediction_responses": "simulated with archived structures",
         "scoring": "headless PyMOL and APPRAISE"
+      }
+    }
+  },
+  "current_release": {
+    "version": "1.8.1",
+    "as_of": "2026-12-11",
+    "status": "published_and_artifacts_verified",
+    "package_pr": "https://github.com/xz-ding/APPRAISE/pull/24",
+    "package_merge": "a686fe752e229fbfb65019112adf00872dba2d2e",
+    "publication": {
+      "tag": "v1.8.1",
+      "pypi_url": "https://pypi.org/project/appraise/1.8.1/",
+      "workflow": "https://github.com/xz-ding/APPRAISE/actions/runs/48916085157",
+      "sha256": {
+        "appraise-1.8.1-py3-none-any.whl": "cb4e595436032f868811e023d7f68af72363b94946b823ff3c01061ec9eb6e46",
+        "appraise-1.8.1.tar.gz": "14c5c5582a600215da9638d1430aa89755b17a4c0cc9ca26cdd982fde2ec3125"
+      }
+    },
+    "root_notebook": "Colab_APPRAISE.ipynb",
+    "notebook_commit": "b89905d2f001c879e743904b21b05035113d7246",
+    "notebook_blob": "2aaa9144d5331003c0e700b01edfb9d194e324be",
+    "verification": {
+      "local_tests": 90,
+      "live_japanfold": {
+        "example": "two published nanobodies against beta-2 adrenergic receptor",
+        "submission_version": "1.8.0",
+        "predictions_per_order": 1,
+        "orders": 2,
+        "seed": 42,
+        "max_parallel_jobs": 2,
+        "archive_metadata_checks": 4,
+        "billing_receipts": 4,
+        "models": [
+          {
+            "model": "Mol-1",
+            "estimate_usd": 0.0134,
+            "per_job_micro_usd": [
+              18077,
+              17932
+            ],
+            "cap_usd": 0.25,
+            "charged_usd": 0.036009
+          },
+          {
+            "model": "OpenDDE v2",
+            "estimate_usd": 0.034,
+            "per_job_micro_usd": [
+              15331,
+              10702
+            ],
+            "cap_usd": 0.25,
+            "charged_usd": 0.026033
+          }
+        ],
+        "total_usd": 0.062042,
+        "recovered_in_colab": {"version": "1.8.1", "jobs_reused": 4, "measurements": 8, "new_jobs": 0, "first_binder": {"mol1": "Nb80", "opendde-v2": "Nb6B9"}}
       }
     }
   }
