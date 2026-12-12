@@ -486,6 +486,14 @@ def _execute(root, settings, manifest, result, report_progress, japanfold_api_ke
                         competition_args = ["--competition", competition]
                     structure = _prepare_structure(folder, Path(scratch), job, names, i, settings, sample, log,
                                                    source_root=source_root, competition_args=competition_args, hosted=hosted)
+                    if hosted and settings["protocol"]["model"] in japanfold.MSA_MODELS:
+                        # Rebuild the report sidecar from the original verified artifacts
+                        # on resume too. Never change JapanFold's archived files or receipts.
+                        scores = japanfold_run.chain_confidence(hosted, identity["seed"], sample["observed_chains"])
+                        confidence_file = folder / "confidence.json"
+                        if _read(confidence_file) != scores:
+                            _json(confidence_file, scores)
+                            sample["confidence_sha256"] = _hash(confidence_file.read_bytes())
                     if sample.get("structure_verified_at") != saved_at:
                         sample["structure_seconds"] = time.monotonic() - started
                     checkpoint("quantification", key)

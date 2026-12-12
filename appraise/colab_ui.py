@@ -115,6 +115,12 @@ def _key():
         raise ValueError(
             "Enable notebook access for JAPANFOLD_API_KEY in the Colab Secrets sidebar."
         ) from None
+    except Exception:
+        # Keep Colab transport errors and any credential details out of notebook output.
+        raise ValueError(
+            "Colab could not read the JapanFold key. Check the runtime connection and retry with the "
+            "same project. This attempt stopped before contacting JapanFold."
+        ) from None
 
 
 def _results(folder, binders):

@@ -23,6 +23,11 @@ def archive_for(model, residues, structure=b"native structure fixture", *, seed=
     np.savez(native, **arrays)
     row = {"id": target, "status": "ok", "samples": 1, "n_residues": residues,
            "n_chains": 3, "msa": model in {"mol1", "opendde-v2"}, "plddt": 0.8, "iptm": 0.5}
+    if row["msa"]:
+        row.update(chains_ptm={"0": 0.92, "1": 0.91, "2": 0.90},
+                   pair_chains_iptm={"0": {"0": 0.92, "1": 0.15, "2": 0.73},
+                                     "1": {"0": 0.15, "1": 0.91, "2": 0.37},
+                                     "2": {"0": 0.73, "1": 0.37, "2": 0.90}})
     outer = io.BytesIO()
     with zipfile.ZipFile(outer, "w", zipfile.ZIP_DEFLATED) as bundle:
         bundle.writestr("results.json", json.dumps([row]))
@@ -33,7 +38,9 @@ def archive_for(model, residues, structure=b"native structure fixture", *, seed=
             prefix = f"competition/seed_{seed}/predictions/competition_"
             bundle.writestr(prefix + "full_data_sample_0.json", "{}")
             bundle.writestr(prefix + "sample_0.cif", b"alternate native output")
-            bundle.writestr(prefix + "summary_confidence_sample_0.json", "{}")
+            bundle.writestr(prefix + "summary_confidence_sample_0.json", json.dumps({
+                "chain_ptm": [0.9200003, 0.91, 0.90], "chain_iptm": [0.4, 0.28, 0.52],
+            }))
     return outer.getvalue(), row
 
 
@@ -214,6 +221,22 @@ def test_finished_remote_predictions_trigger_real_appraise_ranking(provider, tmp
     assert result["japanfold"]["settled_micros"] == 2000
     measurements = pd.read_csv(cfg.output_dir / "measurements.csv")
     assert len(measurements) == 4 and set(measurements["peptide_chain"]) == {"A", "B"}
+    if model in {"mol1", "opendde-v2"}:
+        details = pd.read_csv(cfg.output_dir / "competition_results.csv")
+        assert len(details) == 6 and details["chain_ptm"].notna().all()
+        for _, r in details.iterrows():
+            assert r.chain_ptm == {"A": 0.92, "B": 0.91, "C": 0.90}[r.chain]
+            assert r.chain_iptm == {"A": 0.4, "B": 0.28, "C": 0.52}[r.chain]
+            if r.chain != "C":
+                assert r.binder_receptor_iptm == {"A": 0.73, "B": 0.37}[r.chain]
+        # Simulate the untouched numeric sidecars saved by 1.8.1.
+        manifest = json.loads((cfg.output_dir / "run_manifest.json").read_text())
+        for sample in manifest["samples"].values():
+            sidecar = (cfg.output_dir / sample["structure"]).with_name("confidence.json")
+            old = next((cfg.output_dir / "japanfold").glob("*/confidence.json")).read_bytes()
+            sidecar.write_bytes(old)
+            sample["confidence_sha256"] = japanfold.sha256(old)
+        (cfg.output_dir / "run_manifest.json").write_text(json.dumps(manifest))
     for job in provider.submitted.values():
         assert job["model"] == model
         assert job["params"]["use_msa_server"] is (model != "esmfold2")
@@ -227,6 +250,21 @@ def test_finished_remote_predictions_trigger_real_appraise_ranking(provider, tmp
     resumed = runner.resume(cfg.output_dir)
     assert resumed["status"] == "complete" and resumed["run_id"] == result["run_id"]
     assert resumed["artifacts"] == result["artifacts"]
+
+
+def test_native_chain_iptm_is_never_guessed_if_order_or_seed_differs(tmp_path):
+    data, row = archive_for("mol1", 12, seed=17)
+    files = {"archive": tmp_path / "archive.zip", "confidence": tmp_path / "confidence.json"}
+    files["archive"].write_bytes(data)
+    files["confidence"].write_text(json.dumps(row))
+    ids = ["A", "B", "C"]
+    assert "chain_iptm" not in japanfold_run.chain_confidence(files, 18, ids)
+    row["chains_ptm"]["0"], row["chains_ptm"]["1"] = 0.91, 0.92
+    files["confidence"].write_text(json.dumps(row))
+    assert "chain_iptm" not in japanfold_run.chain_confidence(files, 17, ids)
+    row["chains_ptm"].pop("1")
+    files["confidence"].write_text(json.dumps(row))
+    assert japanfold_run.chain_confidence(files, 17, ids) == row
 
 
 def test_budget_and_live_price_quote_use_integer_micros(provider):
