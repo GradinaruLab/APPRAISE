@@ -1,5 +1,13 @@
 # APPRAISE release and validation record
 
+## JapanFold chain confidence in APPRAISE 1.8.2
+
+APPRAISE now maps JapanFold’s numeric chain indices to the verified physical chain order for OpenDDE v2 and Mol-1. It checks that the native summary and normalized per-chain pTM agree before using the native chain-to-rest ipTM. To fill missing values in a previous result, resume the same project.
+
+In Colab, the 1.8.2 PyPI package reanalyzed the four existing predictions below without any new submissions. All 32 checked entries agreed with JapanFold’s native summaries within 0.000001. These comprised 12 chain pTM values, 12 chain-to-rest ipTM values and eight binder–receptor pair ipTM values. Both ranking CSVs and all four source archives retained their original SHA-256 hashes. The original job IDs and receipt amounts were unchanged.
+
+Both PyPI downloads matched the tested artifacts. [Notebook revision](https://colab.research.google.com/github/xz-ding/APPRAISE/blob/ce4254c0ff414cf21ff8f675e2428620bc878607/Colab_APPRAISE.ipynb) · [Package changes](https://github.com/xz-ding/APPRAISE/pull/25) · [PyPI](https://pypi.org/project/appraise/1.8.2/) · [Release verification](https://github.com/xz-ding/APPRAISE/actions/runs/48917614755)
+
 ## JapanFold archive compatibility in APPRAISE 1.8.1
 
 The public Colab notebook submitted two models per method for the published two-binder example on December 11, 2026. Each test used seed 42, one prediction per order and up to two parallel jobs. These are integration checks. A pair of predictions cannot establish ranking accuracy across the six-binder benchmark.

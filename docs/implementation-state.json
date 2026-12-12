@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-11",
-  "status": "published_and_artifacts_verified",
+  "status": "published_and_public_colab_verified",
   "plan_sha256": "3337349356d7503966539223616ed40017c56cf653a7e9ae355038ca650a66e2",
   "repository": "xz-ding/APPRAISE",
   "base": "8898c203d35b51d64b4766342ed9a9a32630cc13",
@@ -1723,7 +1723,7 @@
       }
     }
   },
-  "current_release": {
+  "previous_release_1_8_1": {
     "version": "1.8.1",
     "as_of": "2026-12-11",
     "status": "published_and_artifacts_verified",
@@ -1778,5 +1778,44 @@
         "recovered_in_colab": {"version": "1.8.1", "jobs_reused": 4, "measurements": 8, "new_jobs": 0, "first_binder": {"mol1": "Nb80", "opendde-v2": "Nb6B9"}}
       }
     }
+  },
+  "current_release": {
+    "version": "1.8.2",
+    "as_of": "2026-12-11",
+    "status": "published_and_verified_in_colab",
+    "package_pr": "https://github.com/xz-ding/APPRAISE/pull/25",
+    "package_merge": "94de93ec6d1715cb515ed1c80205330fd3c8f1af",
+    "publication": {
+      "tag": "v1.8.2",
+      "pypi_url": "https://pypi.org/project/appraise/1.8.2/",
+      "workflow": "https://github.com/xz-ding/APPRAISE/actions/runs/48917614755",
+      "sha256": {
+        "appraise-1.8.2-py3-none-any.whl": "c8a8c973718e8b78c3470bc2ed417eb3f5699a0c1d5f79ca653d645cf4f9d9b4",
+        "appraise-1.8.2.tar.gz": "68595eae1246355bd70be3b30006045f1200ae77df13c1d7926d3d3fc82f010e"
+      }
+    },
+    "root_notebook": "Colab_APPRAISE.ipynb",
+    "notebook_commit": "ce4254c0ff414cf21ff8f675e2428620bc878607",
+    "notebook_blob": "d09d886271f41be3439ca88f52c7f375290280e4",
+    "verification": {
+      "local_tests": 92,
+      "runtime": "Colab CPU",
+      "source": "PyPI",
+      "models": [
+        "Mol-1",
+        "OpenDDE v2"
+      ],
+      "existing_predictions": 4,
+      "new_submissions": 0,
+      "matched_native_confidence_entries": {
+        "chain_ptm": 12,
+        "chain_iptm": 12,
+        "binder_receptor_iptm": 8
+      },
+      "ranking_csv_unchanged": true,
+      "archives_and_receipts_unchanged": true,
+      "additional_japanfold_cost_usd": 0
+    },
+    "cumulative_japanfold_test_spend_usd": 0.281796
   }
 }
