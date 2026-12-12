@@ -1,6 +1,8 @@
 # Run the β₂AR nanobody example
 
-Open Colab-APPRAISE, run **Start APPRAISE**, and choose **Load an example** beneath the uploads. Select **2 nanobodies · starter** or **6 nanobodies · paper benchmark**. Leave **Published data (CPU)** selected and click **Preview run**, then **Rank binders**. The starter measures ten archived AlphaFold2-multimer structures and ranks Nb6B9 first and Nb80 second. The six-binder option scores 360 archived binder measurements from 180 models. Both examples display their sequences and settings and run without a folding charge. [Open Colab-APPRAISE](https://colab.research.google.com/github/xz-ding/APPRAISE/blob/main/Colab_APPRAISE.ipynb) · [Rank your own binders](binder-ranking.md) · [Archived example notebook](https://colab.research.google.com/github/xz-ding/APPRAISE/blob/c2811bfc35f00fb7995e6a9db73c33c23afebdb6/notebooks/Colab_APPRAISE.ipynb)
+Open Colab-APPRAISE, run **Start APPRAISE**, and choose **Load an example** beneath the uploads. Select **2 nanobodies · starter** or **6 nanobodies · paper benchmark**. Leave **Use the paper’s saved predictions** checked and click **Preview run**, then **Rank binders**. The starter measures ten archived AlphaFold2-multimer structures and ranks Nb6B9 first and Nb80 second. The six-binder option scores 360 archived binder measurements from 180 models. Both examples display their sequences and settings and run without a folding charge. [Open Colab-APPRAISE](https://colab.research.google.com/github/xz-ding/APPRAISE/blob/main/Colab_APPRAISE.ipynb) · [Rank your own binders](binder-ranking.md) · [Archived example notebook](https://colab.research.google.com/github/xz-ding/APPRAISE/blob/c2811bfc35f00fb7995e6a9db73c33c23afebdb6/notebooks/Colab_APPRAISE.ipynb)
+
+The original AlphaFold-Multimer v2 predictions used templates and ran in Colab on **V100 SXM2 (16 GB)** or **A100 SXM4 (40 GB)** GPUs. A CPU suffices to analyze the saved results. To make fresh predictions on comparable hardware, choose **Runtime → Change runtime type → Hardware accelerator → A100** if available, then **Save**. Run **Start APPRAISE** again, load an example, clear the saved-predictions checkbox and select **Colab GPU → AlphaFold2-multimer v2**. Matching the GPU alone cannot guarantee identical results with current software and databases. [Paper methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC11184338/) · [Other GPU choices](binder-ranking.md#preview-compute)
 
 ## Use the same workflow locally
 
@@ -63,13 +65,14 @@ The shared runner accepts custom sequences. In Colab, start with the [binder ran
 |---|---|
 | `receptor_name` | A short label used in the job name. Spaces become hyphens. |
 | `receptor_seq` | The exact modeled construct. Separate physical chains with a colon for a multichain receptor. |
-| `scoring_mode` | Use `soluble` for sequence-only scoring, `contacts` for Scoring v1.0, `angle` for Scoring v1.1 (supply an anchor), or `membrane` for Scoring v1.2 (supply an anchor and dimensions). |
+| `scoring_mode` | Use `soluble` for sequence-only scoring, `contacts` for Scoring v1.0, `angle` for Scoring v1.1 (supply an anchor), or `membrane` for Scoring v1.2 (supply an anchor and choose a dimension source). |
 | `anchor_site` | The biologically justified N terminus, C terminus, or a numbered residue in this construct. Enter `N-term`, `C-term`, or the sequence position. Saved models using a numbered anchor must use that sequence numbering. |
+| `dimension_source` | Optional for `soluble` or `membrane`. Use `hullrad` for automatic dimensions from competition models and leave the three numbers blank. Use `manual` for three measured values. The Colab monomer upload records `monomer` and the three calculated values. [Dimension methods](binder-ranking.md#sequences) |
 | `dmax_angstrom` | The maximum dimension of the modeled receptor, in ångströms. |
 | `axial_ratio` | The ratio of the major and minor axes of the fitted receptor ellipsoid. |
 | `rminor_angstrom` | The minor radius of that ellipsoid, in ångströms. APPRAISE uses this value to scale the pocket depth. |
 
-The verified β₂AR preset fills all four geometry fields when the supplied sequence exactly matches and the geometry fields are blank. A new construct with no geometry defaults to sequence-only scoring. Supply all four fields for membrane scoring. Explicit `soluble` also selects sequence-only scoring on a known construct.
+The verified β₂AR preset fills all four geometry fields when the supplied sequence exactly matches and the geometry fields are blank. A new construct with no geometry defaults to sequence-only scoring. For membrane scoring, supply the anchor with either measured dimensions or `dimension_source=hullrad`. Explicit `soluble` also selects sequence-only scoring on a known construct.
 
 This example writes both inputs for the published activated β₂AR construct and the two peptide runtime controls. It uses an explicit anchor and geometry. The preview reports two reciprocal inputs and 344 residues per model.
 
@@ -103,7 +106,7 @@ python -m appraise run --example custom --engine esmfold2-fast --candidates-csv 
   --receptor-csv receptor.csv --predictions-per-input 1 --seed 0 --output runs/peptide-controls
 ```
 
-In the current notebook, paste or upload sequences, then preview. To use saved predictions, choose **Advanced → Score existing structure files on CPU**, enter the folder and producer, and confirm the model pLDDT scale. [Public workflow](binder-ranking.md)
+In the current notebook, paste or upload sequences, choose a provider and a prediction model, then preview. To use saved predictions, choose **Advanced → Score existing structure files on CPU**, enter the folder and producer, and confirm the model pLDDT scale. [Public workflow](binder-ranking.md)
 
 For saved predictions, keep the APPRAISE job names in the filenames or parent directories. This example expects one structure for `b2AR_and_Chignolin_vs_TrpCageTC5b` and one for the reverse order. The runner reads PDB or mmCIF files and checks the exact receptor and candidate sequences. When sequences repeat across chains, use `--structure-chains A,B,C` or the equivalent Colab field to declare the producer's actual candidate 1, candidate 2, and receptor chain IDs.
 
@@ -127,8 +130,7 @@ In the archived example notebook, select a GPU and the desired validation workfl
 | ColabFold2 preview ESMFold2-Fast | The v3.1.20 port with a streamed ESM-C loader ran both orders of the 554-residue competition on a free T4. All ten structures and 20 measurements passed. The five-output protocol uses seeds 0–4 with one sample per seed. [Live validation](implementation-status.md#free-colab-validation) |
 | ColabFold 1.6.3 | AlphaFold2-multimer v2 with templates completed both input orders on a free T4, with ten distinct structures and 20 measurements. The five-output protocol uses five model checkpoints at one seed. Resume reused the first saved structure. [Live validation](implementation-status.md#free-colab-validation) |
 | Legacy AlphaFold2 choices, ESMFold v1, Boltz-1, Chai-1 and external OpenFold3 | The separate manual notebook retains these paths. Boltz-1, Chai-1 and OpenFold3 retain their existing beta status. |
-| JapanFold API folding | ESMFold2-Fast and ESMFold2 Standard accept protein complexes with separate physical chains. The public Colab test used Fast with three chains. APPRAISE automatically analyzes completed predictions. [Set up JapanFold](#fold-on-japanfold) |
-| Additional JapanFold folding methods (planned) | Extend the same Python and Colab workflow to other compatible protein-complex predictors, with one API key, user-set concurrency and spending limits, progress monitoring and automatic APPRAISE analysis. Each method needs verified chain and confidence mapping before it becomes selectable. |
+| JapanFold API folding | ESMFold2-Fast, ESMFold2 Standard, OpenDDE v2 and Mol-1 accept protein complexes with separate physical chains. The public ESMFold2-Fast test used three chains. APPRAISE automatically analyzes completed predictions. [Set up JapanFold](#fold-on-japanfold) |
 
 ### Measured peptide and miniprotein inputs
 
@@ -166,12 +168,12 @@ For fresh β₂AR predictions, `auto` selects AlphaFold2-multimer v2 with templa
 
 ## Fold on JapanFold
 
-APPRAISE can send protein-only single-binder assessments and pairwise competitions to JapanFold from a CPU Colab session or Python. The notebook supports separate physical chains in Advanced. Select the JapanFold ESMFold2-Fast or Standard checkpoint explicitly. APPRAISE submits one sample per provider job and validates the returned model, settings, chains, and native confidence before scoring. It keeps the two hosted checkpoints distinct. The historical ESMFold2-Fast recommendation remains experimental. [JapanFold prediction API](https://japanfold.aiand.com/docs/predictions/) · [APPRAISE benchmark](implementation-status.md#japanfold-benchmark-and-ranking)
+APPRAISE can send protein-only single-binder assessments and pairwise competitions to JapanFold from a CPU Colab session or Python. The notebook supports separate physical chains in Advanced. Choose a **JapanFold prediction model** in the main form. The Python `japanfold_model` and CLI `--japanfold-model` options accept `esmfold2-fast`, `esmfold2` (Standard), `opendde-v2` (OpenDDE v2) or `mol1` (Mol-1). The last two use JapanFold’s MSA service. [JapanFold model limits](https://japanfold.aiand.com/docs/models-and-limits/) APPRAISE submits one sample per provider job and validates the returned model, settings, chains, and native confidence before scoring. The historical ESMFold2-Fast recommendation remains experimental. [JapanFold prediction API](https://japanfold.aiand.com/docs/predictions/) · [APPRAISE benchmark](implementation-status.md#japanfold-benchmark-and-ranking)
 
 ### Run in Colab
 
 1. Add your key as `JAPANFOLD_API_KEY` in **Colab Secrets** and grant the notebook access to that secret. The **How to set up a JapanFold API key** control under **JapanFold (paid)** opens step-by-step instructions. [Written instructions](binder-ranking.md#preview-compute)
-2. Paste or upload your receptor and binders, select **JapanFold (paid)**, and enter the parallel job limit and USD cap. The cap starts at zero. The ESMFold2-Fast checkpoint is preselected. To change it, open Advanced.
+2. Paste or upload your receptor and binders, select **JapanFold (paid)**, choose a prediction model, and enter the parallel job limit and USD cap. The cap starts at zero.
 3. Click **Preview run** to inspect the estimated JapanFold charge and time, then **Rank binders**. APPRAISE monitors the predictions and displays the rankings and confidence automatically.
 
 Use a persistent checkpoint directory for runs that may span Colab sessions. JapanFold continues accepted jobs independently of Colab. After a disconnect, reconnect, reopen the same run directory using the same workflow and model, and rerun the notebook to retrieve results and finish APPRAISE analysis. [Open Colab](https://colab.research.google.com/github/xz-ding/APPRAISE/blob/main/Colab_APPRAISE.ipynb) · [JapanFold authentication](https://japanfold.aiand.com/docs/authentication/)

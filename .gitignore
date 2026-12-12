@@ -1,4 +1,5 @@
 data/*
+/AGENT_EXECUTION_PLAN.md
 
 .DS_Store
 __pycache__/

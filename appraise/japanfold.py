@@ -21,7 +21,13 @@ import numpy as np
 from .run_files import sha256
 
 
-MODEL_NAMES = {"esmfold2-fast": "ESMFold2-Fast", "esmfold2": "ESMFold2 Standard"}
+MODEL_NAMES = {
+    "esmfold2-fast": "ESMFold2-Fast",
+    "esmfold2": "ESMFold2 Standard",
+    "opendde-v2": "OpenDDE v2",
+    "mol1": "Mol-1",
+}
+MSA_MODELS = {"opendde-v2", "mol1"}
 TERMINAL = frozenset({"succeeded", "failed", "canceled"})
 STATUSES = TERMINAL | {"queued", "running"}
 _ORIGIN = "https://api.japanfold.aiand.com"
@@ -178,9 +184,13 @@ def limits(max_parallel_jobs, max_spend_usd):
 
 def protocol(model):
     if model not in MODEL_NAMES:
-        raise ValueError("Choose JapanFold model esmfold2-fast or esmfold2.")
-    params = {"fast": True, "recycling_steps": 10, "sampling_steps": 15,
-              "diffusion_samples": 1, "output_format": "cif", "write_pae": True}
+        raise ValueError("Choose a JapanFold prediction model from " + ", ".join(MODEL_NAMES) + ".")
+    params = {"diffusion_samples": 1, "output_format": "cif", "write_pae": True}
+    if model in MSA_MODELS:
+        # Use each model's native sampling and recycling defaults.
+        params["use_msa_server"] = True
+    else:
+        params.update(fast=True, recycling_steps=10, sampling_steps=15)
     if model == "esmfold2":
         params["use_msa_server"] = False
     return {"engine": "JapanFold " + MODEL_NAMES[model], "model": model, "params": params}
@@ -279,7 +289,8 @@ def unpack_prediction(archive, model, residues, remote_results, job_id, *, chain
                 raise ValueError("The JapanFold archive does not match its result manifest.")
             row, = rows
             if (row.get("id") != target or row.get("status") != "ok" or row.get("samples") != 1
-                    or row.get("n_residues") != residues or row.get("n_chains") != chain_count or row.get("msa") is not False
+                    or row.get("n_residues") != residues or row.get("n_chains") != chain_count
+                    or row.get("msa") is not (model in MSA_MODELS)
                     or any(type(row.get(name)) not in (int, float) or not 0 <= row[name] <= 1
                            for name in ("plddt", "iptm"))):
                 raise ValueError("JapanFold returned incomplete or incompatible prediction metadata.")
@@ -294,8 +305,9 @@ def unpack_prediction(archive, model, residues, remote_results, job_id, *, chain
 
 
 def _check_confidence(data, metadata, model, residues):
-    shapes = dict.fromkeys(("pae", "pde", "contact_probs"), (residues, residues))
-    shapes["contact_cutoff_A"] = ()
+    shapes = dict.fromkeys(("pae", "pde"), (residues, residues))
+    if model != "mol1":
+        shapes.update(contact_probs=(residues, residues), contact_cutoff_A=())
     if metadata.get("model") != model or metadata.get("n_tokens") != residues:
         raise ValueError("The JapanFold confidence metadata does not match the prediction.")
     with zipfile.ZipFile(io.BytesIO(data)) as inner:

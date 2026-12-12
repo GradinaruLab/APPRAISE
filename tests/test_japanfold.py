@@ -15,12 +15,14 @@ def archive_for(model, residues, structure=b"native structure fixture"):
     target = "competition"
     zeros = np.zeros((residues, residues), dtype=np.float32)
     arrays = dict(pae=zeros, pde=zeros, contact_probs=zeros, contact_cutoff_A=np.array(8, dtype=np.float32))
+    if model == "mol1":
+        arrays = dict(pae=zeros, pde=zeros)
     meta = {"model": model, "n_tokens": residues,
             "arrays": {name: {"shape": list(values.shape)} for name, values in arrays.items()}}
     native = io.BytesIO()
     np.savez(native, **arrays)
     row = {"id": target, "status": "ok", "samples": 1, "n_residues": residues,
-           "n_chains": 3, "msa": False, "plddt": 0.8, "iptm": 0.5}
+           "n_chains": 3, "msa": model in {"mol1", "opendde-v2"}, "plddt": 0.8, "iptm": 0.5}
     outer = io.BytesIO()
     with zipfile.ZipFile(outer, "w", zipfile.ZIP_DEFLATED) as bundle:
         bundle.writestr("results.json", json.dumps([row]))
@@ -180,7 +182,8 @@ def test_invalid_archive_and_pending_model_never_look_complete(provider, tmp_pat
     assert error is None and len(results) == 2 and len(provider.submitted) == 2
 
 
-def test_finished_remote_predictions_trigger_real_appraise_ranking(provider, tmp_path, monkeypatch):
+@pytest.mark.parametrize("model", ["esmfold2", "opendde-v2", "mol1"])
+def test_finished_remote_predictions_trigger_real_appraise_ranking(provider, tmp_path, monkeypatch, model):
     cmd = pytest.importorskip("pymol").cmd
     spec = panel()
     inputs = {}
@@ -197,7 +200,7 @@ def test_finished_remote_predictions_trigger_real_appraise_ranking(provider, tmp
     cmd.reinitialize()
     provider.structure = lambda request: inputs[request["targets"][0]["content"].split("sequence: ", 1)[1].partition("}")[0]]
     cfg = runner.RunConfig(example="b2ar-two", engine="japanfold", predictions_per_input=1,
-                           output_dir=tmp_path / "run", japanfold_model="esmfold2", japanfold_max_parallel_jobs=2,
+                           output_dir=tmp_path / "run", japanfold_model=model, japanfold_max_parallel_jobs=2,
                            japanfold_max_spend_usd="0.25")
     secret = "japanfold-test-secret"
     result = runner.run(cfg, japanfold_api_key=secret)
@@ -206,7 +209,12 @@ def test_finished_remote_predictions_trigger_real_appraise_ranking(provider, tmp
     assert result["japanfold"]["settled_micros"] == 2000
     measurements = pd.read_csv(cfg.output_dir / "measurements.csv")
     assert len(measurements) == 4 and set(measurements["peptide_chain"]) == {"A", "B"}
-    assert all(job["params"]["use_msa_server"] is False for job in provider.submitted.values())
+    for job in provider.submitted.values():
+        assert job["model"] == model
+        assert job["params"]["use_msa_server"] is (model != "esmfold2")
+        assert job["params"]["diffusion_samples"] == 1 and job["params"]["seed"] == 42
+        if model != "esmfold2":
+            assert not {"fast", "recycling_steps", "sampling_steps"}.intersection(job["params"])
     for path in cfg.output_dir.rglob("*.json"):
         assert secret not in path.read_text()
     monkeypatch.delenv("JAPANFOLD_API_KEY", raising=False)

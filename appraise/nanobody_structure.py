@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from .nanobody import panel
+from .receptor_geometry import hullrad_dimensions
 
 
 def _competition(left, right):
@@ -82,7 +83,15 @@ def measure(path, destination, left, right, declared, *, competition=None):
                 projection[(chain, atom.resi)] = (chr(65 + role), str(residue_number), "")
         offset += len(parts)
     radius = None
-    if competition.get("scoring_mode") == "soluble":
+    dimensions = {}
+    if competition.get("dimension_source") == "hullrad":
+        receptor = {}
+        for chain in chains[-len(groups[-1]):]:
+            for atom in cmd.get_model(f"inspection and polymer.protein and chain {chain}").atom:
+                key = (chain, atom.resi, atom.resn)
+                receptor.setdefault(key, {})[atom.name] = atom.coord
+        dimensions = hullrad_dimensions((key[2], atoms) for key, atoms in receptor.items())
+    elif competition.get("scoring_mode") == "soluble" and not competition.get("dimension_source"):
         xyz = np.asarray(receptor_coords, dtype=float)
         xyz -= xyz.mean(axis=0)
         radius = float(np.sqrt(5 * max(0., np.linalg.eigvalsh(xyz.T @ xyz / len(xyz))[0])))
@@ -116,6 +125,11 @@ def measure(path, destination, left, right, declared, *, competition=None):
         row["model_chain_plddt"] = json.dumps(chain_plddt)
         if radius is not None:
             row["model_rminor_angstrom"] = radius
+        if dimensions:
+            row.update({f"hullrad_{key}": value for key, value in dimensions.items()})
+            row["receptor_mean_plddt"] = float(np.average(
+                [chain_plddt[c] for c in chains[-len(groups[-1]):]], weights=[len(s) for s in groups[-1]]
+            ))
     with destination.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0])
         writer.writeheader()

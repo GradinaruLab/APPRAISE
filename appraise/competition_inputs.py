@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from .modeling_backends import discover_structure_files, extract_appraise_job_name
+from .receptor_geometry import DIMENSIONS
 
 
 _RECEPTOR_COLUMNS = {
@@ -72,35 +73,42 @@ def receptor(path, selected_name, known):
               for key, columns in _RECEPTOR_COLUMNS.items()}
     name = _label(values["name"])
     sequence = protein_sequence(values["sequence"], name)
-    geometry = ("anchor", "dmax_angstrom", "axial_ratio", "rminor_angstrom")
+    geometry = ("anchor", *DIMENSIONS)
     mode = row.get("scoring_mode", "").lower()
+    source = row.get("dimension_source", "").lower()
     if mode not in {"", "soluble", "membrane", "contacts", "angle"}:
         raise ValueError("Choose soluble, contacts, angle or membrane receptor scoring.")
-    if mode in {"soluble", "contacts"} or (not mode and not any(values[key] for key in geometry) and sequence != known["sequence"]):
+    if source and (source not in {"hullrad", "monomer", "manual"} or mode not in {"soluble", "membrane"}):
+        raise ValueError("Use hullrad, monomer or manual dimensions with soluble or membrane scoring.")
+    if not source and (mode in {"soluble", "contacts"} or
+                       (not mode and not any(values[key] for key in geometry) and sequence != known["sequence"])):
         if any(values[key] for key in geometry):
             raise ValueError("Use membrane scoring to supply an anchor and measured receptor dimensions.")
         return dict(name=name, sequence=sequence, anchor="unanchored", scoring_mode=mode or "soluble",
                     dmax_angstrom=None, axial_ratio=None, rminor_angstrom=None)
     if not mode and sequence == known["sequence"] and not any(values[key] for key in geometry):
         return dict(known, name=name)
-    if mode == "angle" and not values["anchor"]:
-        raise ValueError("Supply the membrane anchor for Scoring v1.1.")
-    if mode != "angle" and not all(values[key] for key in geometry):
-        raise ValueError("Supply anchor_site, dmax_angstrom, axial_ratio and rminor_angstrom for this exact receptor construct.")
-    anchor = re.sub(r"[\s-]", "", values["anchor"]).lower()
-    if anchor in {"n", "nterm", "nterminus"}:
-        anchor = "N-term"
-    elif anchor in {"c", "cterm", "cterminus"}:
-        anchor = "C-term"
-    elif anchor.isdecimal() and 1 <= int(anchor) <= len(sequence.replace(":", "")):
-        anchor = int(anchor)
+    if mode == "soluble":
+        if values["anchor"]:
+            raise ValueError("Choose Scoring v1.2 to use an anchor with pocket depth.")
+        anchor = "unanchored"
     else:
-        raise ValueError("Choose N-term, C-term, or a residue number in the modeled receptor construct.")
+        if not values["anchor"]:
+            version = "1.1" if mode == "angle" else "1.2"
+            raise ValueError(f"Supply the membrane anchor for Scoring v{version} or choose an unanchored score.")
+        anchor = _anchor(values["anchor"], sequence)
     if mode == "angle":
         return dict(name=name, sequence=sequence, anchor=anchor, scoring_mode=mode,
                     dmax_angstrom=None, axial_ratio=None, rminor_angstrom=None)
+    if source == "hullrad":
+        if any(values[key] for key in DIMENSIONS):
+            raise ValueError("Leave all three dimensions blank for automatic HullRad measurements.")
+        return dict(name=name, sequence=sequence, anchor=anchor, scoring_mode=mode, dimension_source=source,
+                    dmax_angstrom=None, axial_ratio=None, rminor_angstrom=None)
+    if not all(values[key] for key in DIMENSIONS):
+        raise ValueError("Supply dmax_angstrom, axial_ratio and rminor_angstrom for this exact receptor construct.")
     numbers = {}
-    for key in geometry[1:]:
+    for key in DIMENSIONS:
         try:
             number = float(values[key])
         except ValueError:
@@ -108,7 +116,20 @@ def receptor(path, selected_name, known):
         if not math.isfinite(number) or number <= 0 or (key == "axial_ratio" and number < 1):
             raise ValueError(f"Invalid {key}. Enter a finite positive number, with axial_ratio at least 1.")
         numbers[key] = number
+    if source:
+        return dict(numbers, name=name, sequence=sequence, anchor=anchor, scoring_mode=mode, dimension_source=source)
     return dict(numbers, name=name, sequence=sequence, anchor=anchor)
+
+
+def _anchor(value, sequence):
+    label = re.sub(r"[\s-]", "", value).lower()
+    if label in {"n", "nterm", "nterminus"}:
+        return "N-term"
+    if label in {"c", "cterm", "cterminus"}:
+        return "C-term"
+    if value.strip().isdecimal() and 1 <= int(value) <= len(sequence.replace(":", "")):
+        return int(value)
+    raise ValueError("Choose N-term, C-term, or a residue number in the modeled receptor construct.")
 
 
 def imported_structures(directory, jobs, predictions):
