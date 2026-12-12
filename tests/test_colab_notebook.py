@@ -8,6 +8,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import pytest
+
 from appraise import __version__, colab_runtime, colab_ui
 
 
@@ -95,6 +97,18 @@ def test_form_uses_shared_worker_and_resumes_real_run(tmp_path):
     again = colab_ui.run_command(sys.executable, ["resume", "--run-dir", str(root)], None, lambda _: None)
     assert first["completed_measurements"] == 360
     assert again["run_id"] == first["run_id"] and again["artifacts"] == first["artifacts"]
+
+
+def test_notebook_reports_charges_even_when_download_validation_fails():
+    def worker(command, *, stdout, **kwargs):
+        json.dump({"status": "failed", "error": "Invalid archive", "next_action": "Resume.",
+                   "japanfold": {"settled_micros": 36009, "reserved_micros": 112667}}, stdout)
+        return contextlib.nullcontext(SimpleNamespace(stderr=(), returncode=1))
+
+    with patch("subprocess.Popen", worker), pytest.raises(RuntimeError) as exc:
+        colab_ui.run_command(sys.executable, ["resume"], None, lambda _: None)
+    assert "Invalid archive" in str(exc.value) and "Resume." in str(exc.value)
+    assert "USD 0.036009" in str(exc.value) and "reservations USD 0.112667" in str(exc.value)
 
 
 def test_hosted_worker_key_only_reaches_child_environment(monkeypatch):

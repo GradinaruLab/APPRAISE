@@ -94,7 +94,13 @@ def run_command(python, args, key, progress):
                 f"The worker exited with code {child.returncode}. See run.log in the run folder."
             ) from exc
     if status["status"] != "complete":
-        raise RuntimeError(f"{status.get('error', status['status'])} {status.get('next_action', '')}")
+        message = f"{status.get('error', status['status'])} {status.get('next_action', '')}"
+        billing = status.get("japanfold") or {}
+        if "settled_micros" in billing:
+            message += f" JapanFold charges settled so far USD {billing['settled_micros'] / 1e6:.6f}."
+            if billing.get("reserved_micros"):
+                message += f" Remaining reservations USD {billing['reserved_micros'] / 1e6:.6f}."
+        raise RuntimeError(message)
     return status
 
 

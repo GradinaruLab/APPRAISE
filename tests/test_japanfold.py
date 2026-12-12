@@ -11,7 +11,7 @@ from appraise import japanfold, japanfold_run, runner
 from appraise.nanobody import panel, resource
 
 
-def archive_for(model, residues, structure=b"native structure fixture"):
+def archive_for(model, residues, structure=b"native structure fixture", *, seed=None):
     target = "competition"
     zeros = np.zeros((residues, residues), dtype=np.float32)
     arrays = dict(pae=zeros, pde=zeros, contact_probs=zeros, contact_cutoff_A=np.array(8, dtype=np.float32))
@@ -29,6 +29,11 @@ def archive_for(model, residues, structure=b"native structure fixture"):
         bundle.writestr(target + ".cif", structure)
         bundle.writestr(target + "_pae.json", json.dumps(meta))
         bundle.writestr(target + "_pae.npz", native.getvalue())
+        if model in {"opendde-v2", "mol1"} and seed is not None:
+            prefix = f"competition/seed_{seed}/predictions/competition_"
+            bundle.writestr(prefix + "full_data_sample_0.json", "{}")
+            bundle.writestr(prefix + "sample_0.cif", b"alternate native output")
+            bundle.writestr(prefix + "summary_confidence_sample_0.json", "{}")
     return outer.getvalue(), row
 
 
@@ -68,7 +73,7 @@ class Provider:
         job_id = f"{len(self.submitted) + 1:032x}"
         residues = sum(len(line.split("sequence: ")[1].partition("}")[0])
                        for line in payload["targets"][0]["content"].splitlines() if "sequence: " in line)
-        archive, row = archive_for(payload["model"], residues, self.structure(payload))
+        archive, row = archive_for(payload["model"], residues, self.structure(payload), seed=payload["params"]["seed"])
         self.submitted[job_id] = dict(payload, archive=archive, row=row, status_reads=0)
         self.outstanding.add(job_id)
         self.max_open = max(self.max_open, len(self.outstanding))
@@ -231,6 +236,34 @@ def test_budget_and_live_price_quote_use_integer_micros(provider):
     assert preflight["japanfold"]["reserve_micros_per_job"] == 112_667
     with pytest.raises(ValueError, match="spending cap"):
         japanfold.limits(2, "0.0000001")
+
+
+@pytest.mark.parametrize("model", ["mol1", "opendde-v2"])
+def test_native_files_scoped_to_model_seed_and_single_sample(model):
+    data, row = archive_for(model, 12, seed=37)
+    result = {"job_id": "a" * 32, "kind": "predict", "ready": True, "rows": [row]}
+
+    def read(data, seed):
+        return japanfold.unpack_prediction(data, model, 12, result, result["job_id"], seed=seed)
+
+    assert read(data, 37) == (b"native structure fixture", row)
+    assert read(archive_for(model, 12)[0], 37) == (b"native structure fixture", row)
+    # The native per-seed structure never substitutes for the verified, normalized one.
+    missing = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(missing, "w") as dst:
+        for entry in src.namelist():
+            if entry != "competition.cif":
+                dst.writestr(entry, src.read(entry))
+    with pytest.raises(ValueError, match="unexpected files"):
+        read(missing.getvalue(), 37)
+    with pytest.raises(ValueError, match="unexpected files"):
+        read(data, 42)
+    for extra in ("competition/seed_37/predictions/competition_sample_1.cif", "../foo", "x.txt"):
+        archive = io.BytesIO(data)
+        with zipfile.ZipFile(archive, "a") as bundle:
+            bundle.writestr(extra, b"unexpected")
+        with pytest.raises(ValueError, match="unexpected files"):
+            read(archive.getvalue(), 37)
 
 
 def test_native_zip_rejects_unexpected_paths():

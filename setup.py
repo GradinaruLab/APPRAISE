@@ -11,7 +11,7 @@ with open("README.md", "r") as f:
 
 setuptools.setup(
     name='appraise',
-    version='1.8.0',
+    version='1.8.1',
     author='Xiaozhe Ding',
     author_email='xding@caltech.edu',
     description='Protein competition analysis with APPRAISE.',
