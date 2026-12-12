@@ -227,7 +227,10 @@ def _collect(client, prediction, record):
         return None, None
     archive = client.archive(job_id)
     try:
-        structure, row = japanfold.unpack_prediction(archive, prediction.payload["model"], prediction.residues, remote_results, job_id, chain_count=prediction.chain_count)
+        structure, row = japanfold.unpack_prediction(
+            archive, prediction.payload["model"], prediction.residues, remote_results, job_id,
+            chain_count=prediction.chain_count, seed=prediction.payload["params"]["seed"],
+        )
     except ValueError as exc:
         return None, JapanFoldIssue("japanfold_artifacts", str(exc),
                                    "Check the saved JapanFold job and resume to retrieve its existing output.", "failed")

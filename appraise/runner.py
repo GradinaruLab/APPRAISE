@@ -618,7 +618,8 @@ def run(config, *, progress=None, japanfold_api_key=None):
         compatible = {_RELEASE_132_INFERENCE,
                       "b2ar-structure-v1/e708894b90035865eb87b6722a56343b32dfda7676827f9ebecc1093a95c544a",
                       "japanfold-structure-v1/bc89228d982ca646883692d585ac012b7686bc703dfec67d204b7fdd19e17e4d",
-                      "japanfold-structure-v1/d1169254f649912ac445299c5d163c1159875713320e00fb7cb4d722545e6746"}
+                      "japanfold-structure-v1/d1169254f649912ac445299c5d163c1159875713320e00fb7cb4d722545e6746",
+                      "japanfold-structure-v1/729c3c3cdb8bd10ebb52d7c396fdf59480b1a4edfee797dbfb90c93a742f0af6"}
         if previous in compatible:
             manifest["compatible_inference_revisions"] = sorted(compatible.intersection(
                 [*manifest.get("compatible_inference_revisions", []), previous, manifest.get("previous_inference_revision")]))

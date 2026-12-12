@@ -266,24 +266,34 @@ def matches_input(document, job_id, request):
             and files[0].get("content") == target["content"])
 
 
-def _zip_members(archive, expected, limit):
+def _zip_members(archive, expected, limit, *, optional=frozenset()):
     entries = archive.infolist()
-    if (len(entries) != len(expected) or {entry.filename for entry in entries} != expected
-            or sum(entry.file_size for entry in entries) > limit
+    names = {entry.filename for entry in entries}
+    if (len(names) != len(entries) or not expected <= names <= (expected | optional)
+            or sum(entry.file_size for entry in entries if entry.filename in expected) > limit
+            or sum(entry.file_size for entry in entries if entry.filename in optional) > 128_000_000
             or any(entry.is_dir() or stat.S_ISLNK(entry.external_attr >> 16) for entry in entries)):
         raise ValueError("The JapanFold archive has unexpected files or exceeds its size limit.")
 
 
-def unpack_prediction(archive, model, residues, remote_results, job_id, *, chain_count=3):
+def unpack_prediction(archive, model, residues, remote_results, job_id, *, chain_count=3, seed=None):
     """Return the one native structure and its confidence row after validating the archive."""
     target = "competition"
     native_files = {target + suffix for suffix in (".cif", "_pae.json", "_pae.npz")}
+    # Some providers include their original files alongside JapanFold's normalized outputs.
+    # Never extract these copies or use them in place of a required top-level file.
+    optional = set()
+    if model in MSA_MODELS and type(seed) is int and seed >= 0:
+        prefix = f"{target}/seed_{seed}/predictions/{target}_"
+        optional.update(prefix + name for name in (
+            "full_data_sample_0.json", "sample_0.cif", "summary_confidence_sample_0.json",
+        ))
     if (remote_results.get("job_id") != job_id or remote_results.get("ready") is not True
             or remote_results.get("kind") != "predict"):
         raise ValueError("JapanFold result identity or readiness could not be verified.")
     try:
         with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
-            _zip_members(bundle, native_files | {"results.json"}, _ARCHIVE_BYTES)
+            _zip_members(bundle, native_files | {"results.json"}, _ARCHIVE_BYTES, optional=optional)
             rows = json.loads(bundle.read("results.json"))
             if not isinstance(rows, list) or len(rows) != 1 or rows != remote_results.get("rows"):
                 raise ValueError("The JapanFold archive does not match its result manifest.")
