@@ -1,9 +1,11 @@
 """Submit, monitor, and recover one JapanFold job per APPRAISE prediction."""
 
 import json
+import math
 import os
 import time
 import uuid
+import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -113,8 +115,46 @@ def _files(prediction, record):
     paths = {name: prediction.directory / name for name in ("structure.cif", "confidence.json", "archive.zip")}
     if all(matches(path, digests.get(name)) for name, path in paths.items()):
         return {"model": paths["structure.cif"], "confidence": paths["confidence.json"],
-                "job_id": record["job_id"], "sha256": digests}
+                "archive": paths["archive.zip"], "job_id": record["job_id"], "sha256": digests}
     return None
+
+
+def chain_confidence(hosted, seed, ids):
+    """Map the zero-based Mol-1 and OpenDDE v2 output to the verified submission order."""
+    row = read_json(hosted["confidence"])
+    index = {str(i): chain for i, chain in enumerate(ids)}
+    ptm = row.get("chains_ptm")
+    if not isinstance(ptm, dict) or ptm.keys() != index.keys():
+        return row
+    row["chains_ptm"] = {index[i]: score for i, score in ptm.items()}
+    pairs = row.get("pair_chains_iptm")
+    if (isinstance(pairs, dict) and pairs.keys() == index.keys()
+            and all(isinstance(v, dict) and v.keys() == index.keys() for v in pairs.values())):
+        row["pair_chains_iptm"] = {
+            index[i]: {index[j]: score for j, score in scores.items()} for i, scores in pairs.items()
+        }
+
+    # The normalized result has pairwise ipTM. Chain-to-rest ipTM is a different
+    # metric, available only in the small, seed-specific native summary.
+    member = f"competition/seed_{seed}/predictions/competition_summary_confidence_sample_0.json"
+    try:
+        with zipfile.ZipFile(hosted["archive"]) as archive:
+            info = archive.getinfo(member)
+            if info.file_size > 2_000_000:
+                return row
+            summary = json.loads(archive.read(info))
+    except (KeyError, ValueError, zipfile.BadZipFile, RuntimeError, EOFError, RecursionError):
+        return row
+    if not isinstance(summary, dict):
+        return row
+    native_ptm, native_iptm = summary.get("chain_ptm"), summary.get("chain_iptm")
+    # Require a complete vector and agreement with the normalized per-chain pTM
+    # (rounded to six decimals) before assigning an unlabeled vector to chains.
+    if (all(isinstance(v, list) and len(v) == len(ids) for v in (native_ptm, native_iptm))
+            and all(type(n) in (float, int) and 0 <= n <= 1 for n in (*native_ptm, *native_iptm, *ptm.values()))
+            and all(math.isclose(n, ptm[str(i)], abs_tol=1e-6) for i, n in enumerate(native_ptm))):
+        row["chain_iptm"] = dict(zip(ids, native_iptm))
+    return row
 
 
 def _bind_account(root, client, records):

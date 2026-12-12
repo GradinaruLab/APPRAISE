@@ -111,6 +111,19 @@ def test_notebook_reports_charges_even_when_download_validation_fails():
     assert "USD 0.036009" in str(exc.value) and "reservations USD 0.112667" in str(exc.value)
 
 
+def test_colab_secret_transport_error_does_not_expose_provider_details(monkeypatch):
+    userdata = SimpleNamespace(
+        get=Mock(side_effect=RuntimeError("private diagnostic")),
+        SecretNotFoundError=KeyError,
+        NotebookAccessError=PermissionError,
+    )
+    monkeypatch.setitem(sys.modules, "google.colab", SimpleNamespace(userdata=userdata))
+    monkeypatch.delenv("JAPANFOLD_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="same project") as exc:
+        colab_ui._key()
+    assert "private diagnostic" not in str(exc.value)
+
+
 def test_hosted_worker_key_only_reaches_child_environment(monkeypatch):
     token = "widget-test-token"
     userdata = SimpleNamespace(

@@ -1,5 +1,20 @@
 # APPRAISE release and validation record
 
+## JapanFold archive compatibility in APPRAISE 1.8.1
+
+The public Colab notebook submitted two models per method for the published two-binder example on December 11, 2026. Each test used seed 42, one prediction per order and up to two parallel jobs. These are integration checks. A pair of predictions cannot establish ranking accuracy across the six-binder benchmark.
+
+| JapanFold prediction model | Preview estimate | JapanFold charge from two settled receipts | Run cap |
+|---|---:|---:|---:|
+| Mol-1 | $0.013400 | $0.036009 | $0.25 |
+| OpenDDE v2 | $0.034000 | $0.026033 | $0.25 |
+
+All four predictions succeeded. The original 1.8.0 reader stopped before scoring because the archives also contained three provider files under the requested seed. Version 1.8.1 accepts those filenames and still requires the normalized structure, confidence arrays and matching results. **Resume the original project** if this happened to you. [Recovery instructions](nanobody-runner.md#billing-and-recovery)
+
+Resuming with the 1.8.1 package in the same Colab session retrieved all four original jobs. Each method produced two models, four measurements and a complete one-opponent ranking. Mol-1 placed Nb80 first (+66.74 mean ΔB). OpenDDE v2 placed Nb6B9 first (+119.46 mean ΔB). The combined settled charge remained $0.062042. The detailed tables showed missing per-chain TM scores because the provider used numeric keys for these two models.
+
+The PyPI wheel and source archive matched the tested release files. [Fix](https://github.com/xz-ding/APPRAISE/pull/24) · [PyPI](https://pypi.org/project/appraise/1.8.1/) · [Verification workflow](https://github.com/xz-ding/APPRAISE/actions/runs/48916085157)
+
 ## Compute choices and receptor dimensions in APPRAISE 1.8.0
 
 JapanFold appears first and the spending cap starts at USD 0. Colab GPU remains selected initially. The form asks for a prediction model before Advanced and shows the controls for the selected provider. The example loader separates reanalysis of saved results on CPU from new predictions. [Notebook revision](https://colab.research.google.com/github/xz-ding/APPRAISE/blob/cb21ba5bff6849e71d2f31aafceee662f93cdda9/Colab_APPRAISE.ipynb) · [Binder ranking guide](binder-ranking.md)
