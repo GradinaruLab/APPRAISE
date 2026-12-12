@@ -1,0 +1,48 @@
+name: Sync from xz-ding/APPRAISE
+
+on:
+  schedule:
+    - cron: '17 6 * * *'  # Daily at 06:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.repository == 'GradinaruLab/APPRAISE' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: sync-gradinarulab-main
+    permissions:
+      contents: write
+    steps:
+      - name: Merge upstream main into the lab fork
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Resolve only upstream main. No checkout or execution of upstream code.
+          upstream=$(git ls-remote --exit-code --refs https://github.com/xz-ding/APPRAISE.git refs/heads/main | cut -f1)
+          if [[ ! "$upstream" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Could not identify the upstream main commit."
+            exit 1
+          fi
+          repo="repos/$GITHUB_REPOSITORY"
+          ahead=$(gh api "$repo/compare/main...$upstream?per_page=1" --jq '.ahead_by')
+          if [[ ! "$ahead" =~ ^[0-9]+$ ]]; then
+            echo "::error::GitHub did not report a valid comparison."
+            exit 1
+          fi
+          if [[ "$ahead" == 0 ]]; then
+            echo "Already up to date with xz-ding/APPRAISE at $upstream." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # A merge preserves this fork-only workflow and any lab contributions.
+          # GitHub rejects conflicts and enforces branch rules. Never force-push.
+          if ! gh api --silent --method POST "$repo/merges" -f base=main -f head="$upstream" \
+            -f commit_message="Sync xz-ding/APPRAISE main at $upstream"; then
+            echo "::error::Sync failed. Check the GitHub error above and use a pull request if the update needs review."
+            exit 1
+          fi
+          echo "Synced $ahead upstream commit(s) through $upstream." >> "$GITHUB_STEP_SUMMARY"
