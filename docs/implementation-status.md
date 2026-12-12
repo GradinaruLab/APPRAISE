@@ -1,5 +1,13 @@
 # APPRAISE release and validation record
 
+## Compute choices and receptor dimensions in APPRAISE 1.8.0
+
+JapanFold appears first and the spending cap starts at USD 0. Colab GPU remains selected initially. The form asks for a prediction model before Advanced and shows the controls for the selected provider. The example loader separates reanalysis of saved results on CPU from new predictions. [Notebook revision](https://colab.research.google.com/github/xz-ding/APPRAISE/blob/cb21ba5bff6849e71d2f31aafceee662f93cdda9/Colab_APPRAISE.ipynb) · [Binder ranking guide](binder-ranking.md)
+
+The local form accepted 51 binders and previewed 12,750 models without submitting any jobs. Both archived examples reproduced their expected orders. Receptor dimensions matched HullRad v8.1 and agreed between PDB and mmCIF for the same receptor chain. The geometric check used chain D of one saved complex. The published dimensions came from a separate receptor-only model. [Paper methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC11184338/#sec4.2.2)
+
+The OpenDDE v2 and Mol-1 regression tests checked provider-specific settings and archive formats with simulated responses and real saved structures through ranking and resume. Pricing and length checks used the public JapanFold catalog. The public PyPI wheel and source archive matched the release workflow’s tested SHA-256 digests. [Package changes](https://github.com/xz-ding/APPRAISE/pull/22) · [PyPI](https://pypi.org/project/appraise/1.8.0/) · [Release checks](https://github.com/xz-ding/APPRAISE/actions/runs/48912775390)
+
 ## Example presets and receptor scoring in APPRAISE 1.7.0
 
 The notebook opens on **My own sequences**. **Advanced settings and saved projects → Receptor scoring** lists **Scoring v1.0**, **Scoring v1.1** and **Scoring v1.2** alongside the sequence-only default. Regression checks compared the individual and competitive scores for all three choices with the original functions on the published β₂AR measurements. Fresh predictions use starting seed 42. The JapanFold option includes an expandable account, API key and Colab Secrets guide. [Binder ranking guide](binder-ranking.md) · [Package changes](https://github.com/xz-ding/APPRAISE/pull/20)
