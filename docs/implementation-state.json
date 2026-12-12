@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-29",
-  "status": "published_and_public_colab_verified",
+  "as_of": "2026-12-11",
+  "status": "published_and_artifacts_verified",
   "plan_sha256": "3337349356d7503966539223616ed40017c56cf653a7e9ae355038ca650a66e2",
   "repository": "xz-ding/APPRAISE",
   "base": "8898c203d35b51d64b4766342ed9a9a32630cc13",
@@ -1542,7 +1542,7 @@
       "worker_api_key_supplied": false
     }
   },
-  "current_release": {
+  "previous_release_1_7_0": {
     "version": "1.7.0",
     "as_of": "2026-11-29",
     "status": "published_and_verified_in_colab",
@@ -1619,5 +1619,108 @@
     },
     "cumulative_japanfold_test_spend_usd": 0.219754,
     "cumulative_japanfold_test_budget_usd": 10
+  },
+  "current_release": {
+    "version": "1.8.0",
+    "as_of": "2026-12-11",
+    "status": "published_and_artifacts_verified",
+    "package_pr": "https://github.com/xz-ding/APPRAISE/pull/22",
+    "package_merge": "c2b54d17933b010f5b9cdf569cd4b9b81302b3f4",
+    "publication": {
+      "tag": "v1.8.0",
+      "pypi_url": "https://pypi.org/project/appraise/1.8.0/",
+      "workflow": "https://github.com/xz-ding/APPRAISE/actions/runs/48912775390",
+      "sha256": {
+        "appraise-1.8.0-py3-none-any.whl": "3dfd16f19ba9284c9eabbe5430afef132aa3f3d282ad5219011110f50cb85cb0",
+        "appraise-1.8.0.tar.gz": "42cb3d025ebecc17ac4246a23bd60930631c8e68626a31476e89690f3786ee44"
+      }
+    },
+    "root_notebook": "Colab_APPRAISE.ipynb",
+    "notebook_commit": "cb21ba5bff6849e71d2f31aafceee662f93cdda9",
+    "notebook_blob": "cf72a12a747c5017b3e429b796db314d2b647df8",
+    "verification": {
+      "installed_wheel_examples": {
+        "b2ar-reference": {
+          "jobs": 36,
+          "structures": 180,
+          "measurements": 360,
+          "order": [
+            "Nb6B9",
+            "Nb6A5",
+            "Nb6A9",
+            "Nb6A10",
+            "Nb6B11",
+            "Nb80"
+          ],
+          "comparison": {
+            "experimental_order": [
+              "Nb6B9",
+              "Nb6A9",
+              "Nb6A5",
+              "Nb6B11",
+              "Nb6A10",
+              "Nb80"
+            ],
+            "historical_order": [
+              "Nb6B9",
+              "Nb6A5",
+              "Nb6A9",
+              "Nb6A10",
+              "Nb6B11",
+              "Nb80"
+            ],
+            "ranks": {
+              "Nb6B9": 1.0,
+              "Nb6A9": 3.0,
+              "Nb6A5": 2.0,
+              "Nb6B11": 5.0,
+              "Nb6A10": 4.0,
+              "Nb80": 6.0
+            },
+            "spearman_rho": 0.8857142857142858,
+            "historical_rho": 0.8857142857142857,
+            "delta_from_historical": 1.1102230246251565e-16,
+            "minimum_rho": 0.8285714285714286,
+            "meets_ranking_criterion": true,
+            "evidence": "published AlphaFold2 measurements"
+          },
+          "ranking_sha256": "d70c793d704f3f640a9a8123a0584fdade2bcea548931d4dc3b12bc31340c96c"
+        },
+        "b2ar-saved": {
+          "jobs": 2,
+          "structures": 10,
+          "measurements": 20,
+          "order": [
+            "Nb6B9",
+            "Nb80"
+          ],
+          "comparison": null,
+          "ranking_sha256": "e64e5e1fda63cde6d5d5803bd8e8f75fc7f7704990563f4e0a1cc870a9b911d1"
+        }
+      },
+      "first_run_advice_binders": 50,
+      "preview_test": {
+        "binders": 51,
+        "predictions_per_order": 5,
+        "models": 12750,
+        "jobs_submitted": 0
+      },
+      "hullrad_v81_reference": {
+        "structure": "b2AR_and_Nb6B9_vs_Nb80_unrelaxed_rank_1_model_1.pdb.gz",
+        "chain": "D",
+        "dmax_angstrom": 93.3908534,
+        "axial_ratio": 2.1775883,
+        "rminor_angstrom": 21.4436433
+      },
+      "hosted_regressions": {
+        "models": [
+          "opendde-v2",
+          "mol1"
+        ],
+        "catalog": "JapanFold public API",
+        "prediction_responses": "simulated with archived structures",
+        "scoring": "headless PyMOL and APPRAISE"
+      }
+    }
   }
 }
