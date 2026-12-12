@@ -5,10 +5,12 @@ Rank your protein binders against a receptor of your choice. APPRAISE models eac
 [Open Colab-APPRAISE](https://colab.research.google.com/github/xz-ding/APPRAISE/blob/main/Colab_APPRAISE.ipynb) · [Binder ranking guide](https://github.com/xz-ding/APPRAISE/blob/main/docs/binder-ranking.md)
 
 1. Run **Start APPRAISE**. Paste or upload your receptor sequence and a named binder panel in FASTA or CSV format.
-2. Choose **Colab GPU** or **JapanFold (paid)**, then click **Preview run** to see the model count, estimated time, Colab compute units and estimated JapanFold charge. For a longer run, select Google Drive checkpoints here. Click **Rank binders**.
+2. Choose **JapanFold (paid)** or **Colab GPU** and select a **prediction model**. Click **Preview run** to check the prediction count, estimated time and cost for your provider. For longer runs, enable Google Drive checkpoints here. Click **Rank binders**.
 3. Read the ranked table and comparison coverage. In the matrix, blue shows a positive score for the row binder and red shows a negative score. Select binders to download a follow-up CSV with sequences. Expand the competition details to inspect each model's physical chains and confidence.
 
-Bring 1–50 binders. A single binder receives an individual assessment. For more than 10 binders, we strongly recommend parallel JapanFold ESMFold2-Fast for speed. ESMFold2-Fast remains experimental for ranking accuracy. For stability on longer runs, use JapanFold or a paid Colab GPU. Google charges for paid Colab compute. JapanFold bills its own API customers, and the notebook shows its estimate before submission. [Compute estimates and GPU choices](https://github.com/xz-ding/APPRAISE/blob/main/docs/binder-ranking.md#preview-compute) · [Colab plans](https://colab.research.google.com/signup)
+**For your first run, we recommend 50 binders or fewer.** Larger panels are welcome. At the default settings, 50 binders already require 12,250 predictions because APPRAISE compares every pair in both orders. A single binder receives an individual assessment.
+
+For more than 10 binders, we strongly recommend parallel JapanFold ESMFold2-Fast for speed. Its ranking accuracy is still experimental. For stability on longer runs, use JapanFold or a paid Colab GPU. Google charges for paid Colab compute. JapanFold bills its own API customers and provides the pricing used for the notebook’s estimate. [Compute estimates and GPU choices](https://github.com/xz-ding/APPRAISE/blob/main/docs/binder-ranking.md#preview-compute) · [Colab plans](https://colab.research.google.com/signup)
 
 ## Python and command line
 
@@ -36,7 +38,7 @@ APPRAISE stands for Automated Pair-wise Peptide-Receptor binding model AnalysIs 
 
 ## Examples and additional modeling methods
 
-To try APPRAISE before uploading your sequences, choose **Load an example** beneath the sequence inputs. The two-nanobody starter measures ten published structures. The six-nanobody benchmark ranks the paper’s full panel from its published measurements. Both run on a Colab CPU with zero folding charges. Choose **My own sequences** to return to your inputs. [Examples and expected ranks](https://github.com/xz-ding/APPRAISE/blob/main/docs/nanobody-runner.md) · [Release validation](https://github.com/xz-ding/APPRAISE/blob/main/docs/implementation-status.md) · [Historical demo files](https://github.com/xz-ding/APPRAISE/tree/main/demo)
+To try APPRAISE before uploading your sequences, choose **Load an example** beneath the sequence inputs. Leave **Use the paper’s saved predictions** checked to reanalyze ten published structures or the full six-binder benchmark on a CPU without a folding charge. Clear it to make fresh predictions. Choose **My own sequences** to return to your inputs. [Examples and expected ranks](https://github.com/xz-ding/APPRAISE/blob/main/docs/nanobody-runner.md) · [Release validation](https://github.com/xz-ding/APPRAISE/blob/main/docs/implementation-status.md) · [Historical demo files](https://github.com/xz-ding/APPRAISE/tree/main/demo)
 
 The archived manual notebook includes AlphaFold2-multimer v1/v2/v3, ESMFold, Boltz-1 and Chai-1. It can also prepare OpenFold3 inputs for external execution. The Python function `appraise.input_fasta_prep.get_complex_fastas` exports ColabFold FASTA, Boltz YAML, Chai FASTA and OpenFold3 JSON. Keep the APPRAISE job name in the file stem or enclosing folder when importing structures. The newer manual integrations are beta. [Archived manual notebook](https://colab.research.google.com/github/xz-ding/APPRAISE/blob/c2811bfc35f00fb7995e6a9db73c33c23afebdb6/Colab_APPRAISE.ipynb) · [ColabFold](https://github.com/sokrypton/ColabFold)
 

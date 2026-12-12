@@ -11,7 +11,7 @@ with open("README.md", "r") as f:
 
 setuptools.setup(
     name='appraise',
-    version='1.7.0',
+    version='1.8.0',
     author='Xiaozhe Ding',
     author_email='xding@caltech.edu',
     description='Protein competition analysis with APPRAISE.',
@@ -20,7 +20,10 @@ setuptools.setup(
     packages=setuptools.find_packages(),
     package_data={'appraise': ['examples/b2ar/*.gz', 'examples/b2ar/panel.json', 'examples/b2ar/SOURCE.md']},
     python_requires='>=3.10',
-    extras_require={'structures': ['pymol-open-source>=3.1.0a0'], 'colab': ['ipywidgets>=7.7,<8', 'jinja2>=3.1']},
+    extras_require={
+        'structures': ['pymol-open-source>=3.1.0a0'],
+        'colab': ['ipywidgets>=7.7,<8', 'jinja2>=3.1', 'biopython>=1.81'],
+    },
     classifiers=[
         "Programming Language :: Python :: 3",
         'Operating System :: MacOS :: MacOS X',

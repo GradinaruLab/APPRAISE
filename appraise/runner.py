@@ -24,6 +24,7 @@ from .nanobody_models import PROTOCOLS, predict, runtime
 from .run_files import matches as _current, read_json as _read, sha256 as _hash, write as _write, write_json as _json
 from .utilities import SCORE_MATRIX_CMAP
 from .panel_inputs import chain_groups, chain_ids
+from .receptor_geometry import DIMENSIONS
 
 
 # These published jobs use identical inference settings and bytes in the generalized adapter.
@@ -480,6 +481,7 @@ def _execute(root, settings, manifest, result, report_progress, japanfold_api_ke
                         _json(competition, {"sequences": [*(settings["sequences"][name] for name in names),
                                                          settings["receptor"]["sequence"]],
                                             "anchor": settings["receptor"]["anchor"],
+                                            "dimension_source": settings["receptor"].get("dimension_source"),
                                             "scoring_mode": settings["receptor"].get("scoring_mode", "membrane")})
                         competition_args = ["--competition", competition]
                     structure = _prepare_structure(folder, Path(scratch), job, names, i, settings, sample, log,
@@ -512,6 +514,13 @@ def _execute(root, settings, manifest, result, report_progress, japanfold_api_ke
             checkpoint("japanfold_incomplete")
             raise hosted_issue
         frame = pd.concat(chunks, ignore_index=True)
+    if settings["receptor"].get("dimension_source") == "hullrad":
+        # Use one receptor shape throughout the panel so opponents share the same depth scale.
+        best = frame.loc[frame["receptor_mean_plddt"].idxmax()]
+        dims = {key: float(best["hullrad_" + key]) for key in DIMENSIONS}
+        result["receptor_dimensions"] = dict(dims, source_model=best["model_name"])
+        frame["model_rminor_angstrom"] = dims["rminor_angstrom"]
+        frame["dimension_source_model"] = best["model_name"]
     checkpoint("ranking")
     scientific = _report(root, frame, settings, manifest["samples"])
     if scientific is not None:
@@ -588,6 +597,8 @@ def run(config, *, progress=None, japanfold_api_key=None):
                                                 axial_ratio=receptor["axial_ratio"], rminor_angstrom=receptor["rminor_angstrom"])])
                 if "scoring_mode" in receptor:
                     normalized["scoring_mode"] = receptor["scoring_mode"]
+                if "dimension_source" in receptor:
+                    normalized["dimension_source"] = receptor["dimension_source"]
                 if receptor["anchor"] == "unanchored":
                     normalized["anchor_site"] = ""
                 _write(root / "receptor.csv", normalized.to_csv(index=False).encode())
@@ -606,12 +617,13 @@ def run(config, *, progress=None, japanfold_api_key=None):
         previous = manifest.get("inference_revision")
         compatible = {_RELEASE_132_INFERENCE,
                       "b2ar-structure-v1/e708894b90035865eb87b6722a56343b32dfda7676827f9ebecc1093a95c544a",
-                      "japanfold-structure-v1/bc89228d982ca646883692d585ac012b7686bc703dfec67d204b7fdd19e17e4d"}
+                      "japanfold-structure-v1/bc89228d982ca646883692d585ac012b7686bc703dfec67d204b7fdd19e17e4d",
+                      "japanfold-structure-v1/d1169254f649912ac445299c5d163c1159875713320e00fb7cb4d722545e6746"}
         if previous in compatible:
             manifest["compatible_inference_revisions"] = sorted(compatible.intersection(
                 [*manifest.get("compatible_inference_revisions", []), previous, manifest.get("previous_inference_revision")]))
         manifest.update(inference_revision=inference_revision,
-                        quantification_revision=_revision("pymol_quantify_peptide_binding", "nanobody_structure") + "/" + hardware["packages"].get("pymol-open-source", "unknown"),
+                        quantification_revision=_revision("pymol_quantify_peptide_binding", "nanobody_structure", "receptor_geometry") + "/" + hardware["packages"].get("pymol-open-source", "unknown"),
                         scoring_revision=_revision("nanobody", "score_calculation", "utilities", "competition_results"))
         segment = {"start": _now(), "environment": hardware, "package_version": __version__}
         manifest["segments"].append(segment)

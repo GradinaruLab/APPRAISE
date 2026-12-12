@@ -37,20 +37,27 @@ def test_public_entry_opens_empty_form_from_exact_pypi_release(monkeypatch):
     assert code["metadata"]["cellView"] == "form" and code["outputs"] == []
     assert "nanobody" not in BOOK.read_text().lower() and "b2ar" not in BOOK.read_text().lower()
     enable = Mock()
-    form = Mock()
     monkeypatch.setitem(
         sys.modules,
         "google.colab",
         SimpleNamespace(output=SimpleNamespace(enable_custom_widget_manager=enable)),
     )
-    monkeypatch.setattr(colab_ui, "open_ranking", lambda: form)
-    with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as install:
+    # The source package can be a release ahead of the launcher during publication.
+    # Isolate any kernel reload, and exercise the actual form in both cases.
+    with (
+        patch.dict(sys.modules),
+        patch("IPython.display.display") as display,
+        patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as install,
+    ):
         namespace = {}
         exec(compile("".join(code["source"]), "public notebook", "exec"), namespace)
     command = install.call_args.args[0]
     assert re.fullmatch(r"appraise\[colab\]==\d+\.\d+\.\d+", command[-1])
     assert "--no-cache-dir" in command and "https://pypi.org/simple" in command
-    assert namespace["form"] is form and enable.call_count == 1
+    form = namespace["form"]
+    assert not form.receptor.value and not form.binders.value
+    assert form.example.value == "" and form.launch.disabled
+    assert form.provider in display.call_args.args[0].children and enable.call_count == 1
 
 
 def test_notebook_loads_pinned_form_in_a_kernel_with_an_older_release():
