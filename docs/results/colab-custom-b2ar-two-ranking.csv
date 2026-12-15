@@ -1,0 +1,3 @@
+peptide_name,match_points,match_points_tie_breaker,Delta_B,rank,win_fraction,expected_opponents,observed_opponents,competitive_models
+Nb6B9,1.0,0.0,32.93574736616577,1.0,1.0,1,1,10
+Nb80,-1.0,0.0,-32.93574725865141,2.0,0.0,1,1,10

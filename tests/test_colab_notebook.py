@@ -1,116 +1,186 @@
+import contextlib
 import json
-import unittest
+import os
+import re
+import subprocess
+import sys
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+import pytest
+
+from appraise import __version__, colab_runtime, colab_ui
 
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-NOTEBOOK_PATH = REPO_ROOT / "Colab_APPRAISE.ipynb"
+ROOT = Path(__file__).resolve().parents[1]
+BOOK = ROOT / "Colab_APPRAISE.ipynb"
 
 
-class ColabNotebookRegressionTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.notebook = json.loads(NOTEBOOK_PATH.read_text())
-        cls.cell_sources = ["".join(cell.get("source", [])) for cell in cls.notebook["cells"]]
+def test_readme_opens_the_single_public_notebook():
+    url = "https://colab.research.google.com/github/xz-ding/APPRAISE/blob/main/Colab_APPRAISE.ipynb"
+    assert f"[Open Colab-APPRAISE]({url})" in (ROOT / "README.md").read_text()
+    assert list(ROOT.rglob("Colab_APPRAISE.ipynb")) == [BOOK]
 
-    def _find_cell(self, expected_text):
-        for source in self.cell_sources:
-            if expected_text in source:
-                return source
-        self.fail(f"Could not find notebook cell containing: {expected_text!r}")
 
-    def test_step0_installs_appraise_from_pypi(self):
-        self._find_cell("### **0.2 Install APPRAISE package**")
-        install_cell = self._find_cell("!pip install -q --upgrade appraise")
+def test_public_entry_opens_empty_form_from_exact_pypi_release(monkeypatch):
+    book = json.loads(BOOK.read_text())
+    assert len(book["cells"]) == 2
+    intro = "".join(book["cells"][0]["source"])
+    assert intro.splitlines()[0] == "# APPRAISE ·\u00a0Rank binders by structure modeling"
+    for link in (
+        "https://www.cell.com/molecular-therapy-family/molecular-therapy/fulltext/S1525-0016(24)00219-3",
+        "https://github.com/xz-ding/APPRAISE", "https://github.com/xz-ding/APPRAISE/issues/new",
+        "mailto:xding@caltech.edu", "mailto:dingxiaozhe@gmail.com", "https://twitter.com/dingxiaozhe?lang=en",
+    ):
+        assert "(" + link + ")" in intro
+    assert "Xiaozhe Ding" in intro
+    code = book["cells"][1]
+    assert code["metadata"]["cellView"] == "form" and code["outputs"] == []
+    assert "nanobody" not in BOOK.read_text().lower() and "b2ar" not in BOOK.read_text().lower()
+    enable = Mock()
+    monkeypatch.setitem(
+        sys.modules,
+        "google.colab",
+        SimpleNamespace(output=SimpleNamespace(enable_custom_widget_manager=enable)),
+    )
+    # The source package can be a release ahead of the launcher during publication.
+    # Isolate any kernel reload, and exercise the actual form in both cases.
+    with (
+        patch.dict(sys.modules),
+        patch("IPython.display.display") as display,
+        patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as install,
+    ):
+        namespace = {}
+        exec(compile("".join(code["source"]), "public notebook", "exec"), namespace)
+    command = install.call_args.args[0]
+    assert re.fullmatch(r"appraise\[colab\]==\d+\.\d+\.\d+", command[-1])
+    assert "--no-cache-dir" in command and "https://pypi.org/simple" in command
+    form = namespace["form"]
+    assert not form.receptor.value and not form.binders.value
+    assert form.example.value == "" and form.launch.disabled
+    assert form.provider in display.call_args.args[0].children and enable.call_count == 1
 
-        self.assertIn("Install the latest released APPRAISE package from PyPI", install_cell)
-        self.assertIn("recommended path for the public notebook", install_cell)
-        self.assertIn("replace this command with a GitHub install manually", install_cell)
-        self.assertNotIn("git+https://github.com/xz-ding/APPRAISE.git", install_cell)
 
-    def test_step1_backend_selector_lists_new_backends(self):
-        source = self._find_cell("modeling_backend = 'colabfold'")
-        self.assertIn("['colabfold', 'boltz1', 'chai1', 'openfold3']", source)
-        self.assertIn("Boltz-1 uses YAML inputs", source)
-        self.assertIn("Chai-1 uses multichain FASTA inputs", source)
-        self.assertIn("OpenFold3 uses JSON query files", source)
+def test_notebook_loads_pinned_form_in_a_kernel_with_an_older_release():
+    code = "".join(json.loads(BOOK.read_text())["cells"][1]["source"])
+    prior = SimpleNamespace(__version__="1.6.2")
+    google_colab = SimpleNamespace(output=SimpleNamespace(enable_custom_widget_manager=Mock()))
+    with (
+        patch.dict(sys.modules, {"appraise": prior, "appraise.old_form": prior, "google.colab": google_colab}),
+        patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0)),
+        patch("IPython.display.display"),
+    ):
+        namespace = {}
+        exec(compile(code, "reconnected notebook", "exec"), namespace)
+        assert "appraise.old_form" not in sys.modules
+        assert sys.modules["appraise"].__version__ == __version__
+        assert namespace["form"].seed.value == 42 and namespace["form"].example.value == ""
 
-    def test_step1_passes_backend_into_input_preparation(self):
-        source = self._find_cell("get_complex_fastas(")
-        self.assertIn("modeling_backend=modeling_backend", source)
 
-    def test_step2_includes_boltz_and_chai_blocks(self):
-        boltz_step = self._find_cell("### **Step 2C - Predict structures with Boltz-1**")
-        chai_step = self._find_cell("### **Step 2D - Predict structures with Chai-1**")
-        boltz_run = self._find_cell("boltz_executable = shutil.which('boltz')")
-        chai_run = self._find_cell("chai_executable = shutil.which('chai-lab')")
+def test_cpu_hosted_runtime_installs_scoring_without_folding(tmp_path):
+    with (
+        patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as calls,
+        patch("subprocess.check_output", return_value=json.dumps([__version__, True])),
+    ):
+        python = colab_runtime.prepare("japanfold", tmp_path)
+    args = [str(arg) for call in calls.call_args_list for arg in call.args[0]]
+    assert python.name == "python" and f"appraise[structures]=={__version__}" in args
+    assert not any("sokrypton" in s or "jax" in s or "alphafold3-colabfold" in s for s in args)
 
-        self.assertIn("official `boltz predict` CLI", boltz_step)
-        self.assertIn("**BETA support:**", boltz_step)
-        self.assertIn("official `chai-lab fold` CLI", chai_step)
-        self.assertIn("**BETA support:**", chai_step)
-        self.assertIn("glob.glob(os.path.join(input_dir, '*.yaml'))", boltz_run)
-        self.assertIn("command = [", boltz_run)
-        self.assertIn("'predict'", boltz_run)
-        self.assertIn("glob.glob(os.path.join(input_dir, '*.fasta'))", chai_run)
-        self.assertIn("command = [chai_executable, 'fold']", chai_run)
 
-    def test_step2a_preserves_legacy_alphafold_multimer_flow(self):
-        settings = self._find_cell('model_type = "alphafold2_multimer_v2"')
-        run_cell = self._find_cell("download_alphafold_params(selected_model_type, Path(default_data_dir))")
+def test_form_uses_shared_worker_and_resumes_real_run(tmp_path):
+    root = tmp_path / "reference"
+    first = colab_ui.run_command(
+        sys.executable, ["score", "--example", "b2ar-reference", "--output", str(root)], None, lambda _: None
+    )
+    again = colab_ui.run_command(sys.executable, ["resume", "--run-dir", str(root)], None, lambda _: None)
+    assert first["completed_measurements"] == 360
+    assert again["run_id"] == first["run_id"] and again["artifacts"] == first["artifacts"]
 
-        self.assertIn(
-            '["alphafold2_multimer_v1", "alphafold2_multimer_v2", "alphafold2_multimer_v3"]',
-            settings,
+
+def test_notebook_reports_charges_even_when_download_validation_fails():
+    def worker(command, *, stdout, **kwargs):
+        json.dump({"status": "failed", "error": "Invalid archive", "next_action": "Resume.",
+                   "japanfold": {"settled_micros": 36009, "reserved_micros": 112667}}, stdout)
+        return contextlib.nullcontext(SimpleNamespace(stderr=(), returncode=1))
+
+    with patch("subprocess.Popen", worker), pytest.raises(RuntimeError) as exc:
+        colab_ui.run_command(sys.executable, ["resume"], None, lambda _: None)
+    assert "Invalid archive" in str(exc.value) and "Resume." in str(exc.value)
+    assert "USD 0.036009" in str(exc.value) and "reservations USD 0.112667" in str(exc.value)
+
+
+def test_colab_secret_transport_error_does_not_expose_provider_details(monkeypatch):
+    userdata = SimpleNamespace(
+        get=Mock(side_effect=RuntimeError("private diagnostic")),
+        SecretNotFoundError=KeyError,
+        NotebookAccessError=PermissionError,
+    )
+    monkeypatch.setitem(sys.modules, "google.colab", SimpleNamespace(userdata=userdata))
+    monkeypatch.delenv("JAPANFOLD_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="same project") as exc:
+        colab_ui._key()
+    assert "private diagnostic" not in str(exc.value)
+
+
+def test_hosted_worker_key_only_reaches_child_environment(monkeypatch):
+    token = "widget-test-token"
+    userdata = SimpleNamespace(
+        get=lambda name: token if name == "JAPANFOLD_API_KEY" else None,
+        SecretNotFoundError=KeyError,
+        NotebookAccessError=PermissionError,
+    )
+    monkeypatch.setitem(sys.modules, "google.colab", SimpleNamespace(userdata=userdata))
+    monkeypatch.delenv("JAPANFOLD_API_KEY", raising=False)
+
+    def worker(command, *, stdout, stderr, text, env):
+        assert token not in repr(command) and env["JAPANFOLD_API_KEY"] == token
+        assert "JAPANFOLD_API_KEY" not in os.environ
+        assert "--japanfold-max-spend-usd" in command and "--japanfold-max-parallel-jobs" in command
+        json.dump({"status": "complete"}, stdout)
+        return contextlib.nullcontext(SimpleNamespace(stderr=(), returncode=0))
+
+    with patch("subprocess.Popen", worker):
+        assert (
+            colab_ui.run_command(
+                sys.executable,
+                ["run", "--japanfold-max-spend-usd", ".25", "--japanfold-max-parallel-jobs", "2"],
+                colab_ui._key(),
+                lambda _: None,
+            )["status"]
+            == "complete"
         )
-        self.assertIn("keep `modeling_backend='colabfold'` in Step 1.3", self._find_cell("### **Step 2A - Predict structures with AlphaFold-multimer**"))
-        self.assertIn("from colabfold.batch import get_queries, run", run_cell)
-        self.assertIn("num_relax = 1 if use_amber else 0", run_cell)
-        self.assertIn('user_agent="colabfold/appraise-colab"', run_cell)
-
-    def test_step2b_preserves_legacy_esmfold_flow(self):
-        step = self._find_cell("### **Step 2B - Predict structures with ESMFold**")
-        install = self._find_cell("Transformers-based ESMFold workflow")
-        run_cell = self._find_cell("pdb_filename = result_dir.joinpath(f\"{jobname}_unrelaxed_ptm")
-
-        self.assertIn("keep `modeling_backend='colabfold'` in Step 1.3", step)
-        self.assertIn("def safe_filename", install)
-        self.assertIn("def setup_logging", install)
-        self.assertIn("default_data_dir = Path.home() / '.cache' / 'huggingface'", install)
-        self.assertIn('tokenizer = AutoTokenizer.from_pretrained("facebook/esmfold_v1")', self._find_cell('tokenizer = AutoTokenizer.from_pretrained("facebook/esmfold_v1")'))
-        self.assertIn("if 'logging_setup' not in globals():", run_cell)
-        self.assertIn('with open(pdb_filename,"w") as out:', run_cell)
-
-    def test_step2_guide_mentions_external_openfold3(self):
-        source = self._find_cell("**Guide to step 2**")
-        self.assertIn("`openfold3` for external OpenFold3 runs followed by Step 3", source)
-        self.assertIn("do **not** embed OpenFold3 directly", source)
-        self.assertIn("currently **BETA** only", source)
-
-    def test_step3_documents_modern_structure_outputs(self):
-        source = self._find_cell("**Guide to Step 3**")
-        self.assertIn("nested `.cif` and `.mmcif` outputs", source)
-        self.assertIn("currently **BETA**", source)
-        notes = self._find_cell("<font color=\"grey\">**Notes:**")
-        self.assertIn("Support beyond AlphaFold-multimer and ESMFold is currently **BETA**", notes)
-        self.assertIn("usually do **not** need to rename structure outputs", notes)
-        self.assertNotIn("14 characters", notes)
-
-    def test_step32_surfaces_structure_discovery_and_script_output(self):
-        step32 = self._find_cell("APPRAISE> Found {len(structure_files)} structure files")
-        self.assertIn("from appraise.modeling_backends import discover_structure_files", step32)
-        self.assertIn("No APPRAISE-compatible structure files were found", step32)
-        self.assertIn("except subprocess.CalledProcessError as exc", step32)
-        self.assertIn("APPRAISE Step 3.2 failed", step32)
-        self.assertIn("capture_output=True", step32)
-        self.assertIn("APPRAISE> Step 3.2 completed successfully.", step32)
-
-    def test_step4_reports_empty_database_more_helpfully(self):
-        pairwise_cell = self._find_cell("No rows in the selected database match receptor_of_interest")
-        self.assertIn("read_appraise_database(database_path)", pairwise_cell)
-        self.assertIn("0 peptide variants were detected after parsing model names", pairwise_cell)
-        self.assertIn("contains only receptor-only models", pairwise_cell)
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_public_results_show_exports_and_shortlist(tmp_path, monkeypatch):
+    from appraise.runner import RunConfig, run
+    from appraise.nanobody import panel
+    from ipywidgets import Button, SelectMultiple
+
+    root = tmp_path / "run"
+    result = run(RunConfig(example="b2ar-saved", output_dir=root, predictions_per_input=1))
+    assert result["status"] == "complete", result
+    rendered = []
+    collector = lambda *items: rendered.extend(items)
+    download = Mock()
+    monkeypatch.setitem(
+        sys.modules, "google.colab", SimpleNamespace(files=SimpleNamespace(download=download))
+    )
+    with patch("IPython.display.display", collector):
+        colab_ui._results(root, panel()["candidates"])
+    (selection,) = [item for item in rendered if isinstance(item, SelectMultiple)]
+    (export,) = [
+        item
+        for item in rendered
+        if isinstance(item, Button) and item.description == "Download selected binders"
+    ]
+    assert export.disabled
+    selection.value = ("Nb80",)
+    export.click()
+    download.assert_called_once_with(str(root / "selected_binders.csv"))
+    import csv
+
+    with (root / "selected_binders.csv").open() as stream:
+        (selected,) = list(csv.DictReader(stream))
+    assert selected["peptide_name"] == "Nb80" and selected["sequence"] == panel()["candidates"]["Nb80"]

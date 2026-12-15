@@ -1,0 +1,9 @@
+outcome,metric,mean,models_with_value,eligible_models
+winner,mean_plddt,85.81971789360047,10,10
+winner,chain_ptm,0.8765499999999999,10,10
+winner,chain_iptm,,0,10
+winner,binder_receptor_iptm,0.41457,10,10
+loser,mean_plddt,81.97734792550405,10,10
+loser,chain_ptm,0.8724200000000002,10,10
+loser,chain_iptm,,0,10
+loser,binder_receptor_iptm,0.11901999999999999,10,10

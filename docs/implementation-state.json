@@ -1,0 +1,1821 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-11",
+  "status": "published_and_public_colab_verified",
+  "plan_sha256": "3337349356d7503966539223616ed40017c56cf653a7e9ae355038ca650a66e2",
+  "repository": "xz-ding/APPRAISE",
+  "base": "8898c203d35b51d64b4766342ed9a9a32630cc13",
+  "pull_request": "https://github.com/xz-ding/APPRAISE/pull/1",
+  "branch": "codex/appraise-colab-runner",
+  "package_revision": "1f6de6b18250ff387bf261a72eec65121a551027",
+  "notebook_revision": "31934881b32c2ba9c101084bcffad972c0e0f3e6",
+  "candidate_notebook": "https://colab.research.google.com/github/xz-ding/APPRAISE/blob/31934881b32c2ba9c101084bcffad972c0e0f3e6/notebooks/Colab_APPRAISE_candidate.ipynb",
+  "cpu": {
+    "local": "macOS arm64, Python 3.12.3",
+    "local_tests_passed": 38,
+    "local_subtests_passed": 5,
+    "ci": "https://github.com/xz-ding/APPRAISE/actions/runs/45728726304",
+    "ci_status": "success",
+    "ci_tests_passed": 38,
+    "ci_subtests_passed": 5,
+    "linux_candidate_artifact_sha256": {
+      "appraise-1.3.2-py3-none-any.whl": "4d43d52e0af78b162118d48c64f39c97dde647ff99c04f48007dc4f66b402552",
+      "appraise-1.3.2.tar.gz": "fdcb4652cefed80aba7325b73927ffbd9e714a0fd70232de6872cacbf1dbfd74"
+    },
+    "examples": {
+      "b2ar-reference": {
+        "jobs": 36,
+        "structures": 180,
+        "measurements": 360,
+        "order": [
+          "Nb6B9",
+          "Nb6A5",
+          "Nb6A9",
+          "Nb6A10",
+          "Nb6B11",
+          "Nb80"
+        ],
+        "comparison": {
+          "experimental_order": [
+            "Nb6B9",
+            "Nb6A9",
+            "Nb6A5",
+            "Nb6B11",
+            "Nb6A10",
+            "Nb80"
+          ],
+          "historical_order": [
+            "Nb6B9",
+            "Nb6A5",
+            "Nb6A9",
+            "Nb6A10",
+            "Nb6B11",
+            "Nb80"
+          ],
+          "ranks": {
+            "Nb6B9": 1.0,
+            "Nb6A9": 3.0,
+            "Nb6A5": 2.0,
+            "Nb6B11": 5.0,
+            "Nb6A10": 4.0,
+            "Nb80": 6.0
+          },
+          "spearman_rho": 0.8857142857142858,
+          "historical_rho": 0.8857142857142857,
+          "delta_from_historical": 1.1102230246251565e-16,
+          "minimum_rho": 0.8285714285714286,
+          "meets_ranking_criterion": true,
+          "evidence": "published AlphaFold2 measurements"
+        },
+        "ranking_sha256": "d70c793d704f3f640a9a8123a0584fdade2bcea548931d4dc3b12bc31340c96c"
+      },
+      "b2ar-saved": {
+        "jobs": 2,
+        "structures": 10,
+        "measurements": 20,
+        "order": [
+          "Nb6B9",
+          "Nb80"
+        ],
+        "comparison": null,
+        "ranking_sha256": "e64e5e1fda63cde6d5d5803bd8e8f75fc7f7704990563f4e0a1cc870a9b911d1"
+      }
+    },
+    "previous_macos_candidate_artifact_sha256": {
+      "appraise-1.3.2-py3-none-any.whl": "9fe2828d8ed25c5525462e89af1c0d53e310a9debee0d3ab12af73ffacde3c34",
+      "appraise-1.3.2.tar.gz": "5cc9ec47e29cf6bcea45df2ce17c2656cef435d91afc91581dac6bebdfb87a1a"
+    },
+    "score_matrix_check": {
+      "local_tests_passed": 40,
+      "local_subtests_passed": 5,
+      "notebooks": [
+        "Colab_APPRAISE.ipynb",
+        "notebooks/Colab_APPRAISE_candidate.ipynb"
+      ],
+      "linux_ci": "https://github.com/xz-ding/APPRAISE/actions/runs/45877547525",
+      "ci_status": "success"
+    }
+  },
+  "free_colab": {
+    "sign_in": "complete",
+    "browser": "Codex built-in browser",
+    "gpu": {
+      "name": "Tesla T4",
+      "memory_total_mib": 15360,
+      "memory_free_mib": 14913,
+      "compute_capability": "7.5",
+      "driver": "580.82.07",
+      "driver_cuda": "13.0"
+    },
+    "paid_spend_usd": 0,
+    "drive_target": "/content/drive/MyDrive/APPRAISE/b2ar",
+    "drive_write_verified": false,
+    "fresh_folding_receipt": {
+      "model": "ESMFold2-Fast",
+      "port": "alphafold3-colabfold 3.1.20",
+      "port_revision": "3e1e1c19b304dd318e5b59c570ee9c91862b1dd5",
+      "weights_revision": "6527d516857d9006063536809505951e2c30df9f",
+      "tower_loader_sha256": "304ed05b7717130cdfff74f9f1ce80efcde1c08d3b37b1dc42dddc8a66379efc",
+      "run_dir": "/content/appraise-local/b2ar/b2ar-two-esmfold2-fast-v3120",
+      "seed": 0,
+      "steps": 15,
+      "recycles": 10,
+      "residues": 554,
+      "chains": [
+        "A",
+        "B",
+        "C"
+      ],
+      "predictions": 1,
+      "measurements": 2,
+      "model_command_elapsed_seconds": 366.207,
+      "peak_observed_device_mib": 11333,
+      "iptm": 0.45,
+      "structure_sha256": "185743114c8474e43a7ba9a6a71cee3a339ee7a926b17b2bdbc08fcdea8dc862",
+      "measurements_sha256": "eb79aab9e17fded7ac7a8fd12fd03b89e46b1226077779029a97b7a904117c61"
+    },
+    "allocation": "free T4",
+    "local_write_verified": true,
+    "local_checkpoint_root": "/content/appraise-local/b2ar",
+    "runtime": {
+      "colab_release": "release-colab-external-images_20261118-060058_RC00",
+      "python": "3.13.16",
+      "jax": "0.11.1",
+      "jaxlib": "0.11.1",
+      "jax_cuda13_plugin": "0.11.1",
+      "system_memory_bytes": 13605818368
+    },
+    "fallback_first_sample": {
+      "status": "validated",
+      "model": "AlphaFold2-multimer v2",
+      "colabfold": "1.6.3",
+      "templated": true,
+      "chains": [
+        "A",
+        "B",
+        "C"
+      ],
+      "predictions": 1,
+      "measurements": 2,
+      "iptm": 0.46,
+      "model_command_elapsed_seconds": 791.348,
+      "peak_observed_device_mib": 3083,
+      "structure_sha256": "69863cf47f9a04c10d327f4776c3ada9d267fff76c2c82ce200da6619a4e6360",
+      "measurements_sha256": "3fd193a5441c5210863c24b52326601215be6d9c9c83c957cf819a97a0bbba6b"
+    },
+    "guided_run": {
+      "engine": "ESMFold2-Fast",
+      "path": "/content/appraise-local/b2ar/b2ar-two-esmfold2-fast-v3120",
+      "status": "complete",
+      "ordered_inputs": 2,
+      "distinct_verified_structures": 10,
+      "candidate_measurements": 20,
+      "full_chain_roles_verified_for_every_structure": [
+        "A",
+        "B",
+        "C"
+      ],
+      "predictions_per_input": 5,
+      "seeds_per_input": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "wall_seconds_excluding_setup": 3532.606,
+      "median_model_command_seconds": 343.73,
+      "peak_observed_device_mib": 11333,
+      "ranking_order": [
+        "Nb6B9",
+        "Nb80"
+      ],
+      "mean_delta_b": {
+        "Nb6B9": 29.919799965915253,
+        "Nb80": -29.919799858269283
+      },
+      "sha256": {
+        "ranking.csv": "49aee0e4fe5916426ae6fbe4099596e86ab3ef009e8ef759a18c8e5e8e134c5f",
+        "heatmap.png": "6ee3d055a2edf0f2c642597e722a268d311b7fef60c44103207f380830694ab1",
+        "measurements.csv": "f6cd95841a644f7ec53c43fa1cd534848877d54638a2da9f24087e346e730228",
+        "run_manifest.json": "8b1267124271f09010cad614a59212b91e48e04f974d5d20f6823d1759ae2678"
+      },
+      "setup_note": "The repaired port ran from a newly installed environment and reused the pinned weights and ESM-C cache prepared earlier in the same runtime."
+    },
+    "fallback_resume": {
+      "state": "complete; verified the first-model hash after resume",
+      "path": "/content/appraise-local/b2ar/b2ar-two-colabfold",
+      "cache": "alignments and templates generated by pinned ColabFold for the exact two FASTA inputs"
+    },
+    "fallback_guided_run": {
+      "engine": "AlphaFold2-multimer v2 via ColabFold 1.6.3",
+      "path": "/content/appraise-local/b2ar/b2ar-two-colabfold",
+      "status": "complete",
+      "templates_enabled": true,
+      "ordered_inputs": 2,
+      "distinct_verified_structures": 10,
+      "candidate_measurements": 20,
+      "predictions_per_input": 5,
+      "recycles_requested": 3,
+      "model_checkpoints_per_input": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "seed": 0,
+      "resumed_wall_seconds_excluding_preparation": 2178.457,
+      "first_command_seconds_including_weights_and_search": 791.348,
+      "median_model_command_seconds": 230.14,
+      "peak_observed_device_mib": 3083,
+      "ranking_order": [
+        "Nb6B9",
+        "Nb80"
+      ],
+      "mean_delta_b": {
+        "Nb6B9": 217.21561197061163,
+        "Nb80": -217.21561205780205
+      },
+      "reused_first_structure_sha256": "69863cf47f9a04c10d327f4776c3ada9d267fff76c2c82ce200da6619a4e6360",
+      "sha256": {
+        "ranking.csv": "8f452a8481978a46cdc47d2de77abddf42b4bd7554b0667238e207c2f657d12d",
+        "heatmap.png": "132ed36a776dc33548f44c100df79029a488ae81eb15eb2f34f40615d321deda",
+        "measurements.csv": "f7c144b64829cc78355dea582d0b7d2332fb91f8b8aa4c20a5f215d83a3c9622",
+        "run_manifest.json": "ed1a62e69893d4959da5abbf54eb1770e1bf31c022427b061275d7fff5c64c3d"
+      },
+      "resume_note": "Completed in the same assigned runtime after a browser reconnect. The original CLI was resumed with the official ColabFold MSA-only records and a shared JAX compile cache."
+    }
+  },
+  "esmfold2": {
+    "status": "The all-JapanFold ESMFold2-Fast panel is complete. It reached the correlation cutoff and Nb80 ranked fifth. The last-place criterion was missed.",
+    "variant": "ColabFold2 preview ESMFold2-Fast",
+    "new_benchmark_structures": 180,
+    "required_structures": 180,
+    "new_measurements": 360,
+    "required_measurements": 360,
+    "required_spearman_rho": 0.8285714285714286,
+    "required_unique_first": "Nb6B9",
+    "required_unique_last": "Nb80",
+    "benchmark_run": {
+      "run_id": "1771fadf-bdf3-422a-bec7-c7c12b8980bd",
+      "started_utc": "2026-11-26T05:08:40Z",
+      "working_directory": "/content/appraise-local/b2ar/b2ar-six-esmfold2-fast",
+      "checkpoint_folder": "My Drive/APPRAISE/b2ar",
+      "checkpoint_method": "Checksum-verified Markdown archives written through the Drive web editor. Automatic approval review rejected the broad Drive filesystem mount.",
+      "durably_saved_ordered_inputs": 3,
+      "durably_saved_structures": 15,
+      "durably_saved_measurements": 30,
+      "first_checkpoint": {
+        "name": "APPRAISE checkpoint 1771fadf 001-001.md",
+        "sha256": "06ec71abeba5d9bc1b581aac5ca6a8fc3a59bbb40aed61d2b4fe70e302c719b4",
+        "archive_bytes": 106705,
+        "readback_verified": true,
+        "restored_files_verified": 3
+      },
+      "additional_checkpoints": [
+        {
+          "name": "APPRAISE checkpoint 1771fadf 002-003.md",
+          "sha256": "ba0f30af19a6c5106bfb6356045fb161bad4f4250723be2f3f39aac685497394",
+          "archive_bytes": 209929,
+          "readback_verified": true,
+          "restored_files_verified": 9
+        },
+        {
+          "name": "APPRAISE checkpoint 1771fadf 004-005.md",
+          "sha256": "1b7b5eb755f25140139375f98aab9558c87549fd56d3847f16c9a7ea70f326a6",
+          "archive_bytes": 209981,
+          "readback_verified": true
+        },
+        {
+          "name": "APPRAISE checkpoint 1771fadf 006-008.md",
+          "sha256": "c6facf74a4cef23d0d7cabd62bd921ef4f0fb0a9873e495167b61ac7d48b89a7",
+          "archive_bytes": 313695,
+          "readback_verified": true,
+          "restored_files_verified": 24
+        },
+        {
+          "name": "APPRAISE checkpoint 1771fadf 009-010.md",
+          "sha256": "824f6c372c10051fc64a1ec4df63417efbc321dd1755beb52e811832df6b3ee5",
+          "archive_bytes": 212115,
+          "readback_verified": true
+        },
+        {
+          "name": "APPRAISE checkpoint 1771fadf 011-015.md",
+          "sha256": "94db35bff1d25d158517169a7d4c3794ebf51f18a2670e2914d6e2c726002ce1",
+          "archive_bytes": 520038,
+          "readback_verified": true
+        }
+      ],
+      "initial_device": "Tesla T4",
+      "setup_seconds": 37.07,
+      "first_prediction_and_measurement_seconds": 708.06,
+      "first_five_predictions_and_measurement_seconds": 1975.41,
+      "correlation": null,
+      "first_ten_predictions_and_measurement_seconds": 3520.16,
+      "first_fifteen_predictions_and_measurement_seconds": 5083.26,
+      "interruption": {
+        "last_live_structures": 18,
+        "last_live_measurements": 36,
+        "active_input": "b2AR_and_Nb80_vs_Nb6A5/4",
+        "gpu_compute_tier": "free",
+        "reconnect_outcome": "You cannot currently connect to a GPU due to usage limits in Colab.",
+        "original_runtime_disk_present_in_new_session": false,
+        "predictions_to_repeat_after_interruption": [
+          16,
+          17,
+          18
+        ]
+      },
+      "fresh_cpu_restore": {
+        "verified_archives": 6,
+        "verified_structures": 15,
+        "verified_measurements": 30,
+        "verified_files": 45,
+        "path": "/content/appraise-checkpoint-readback/1771fadf",
+        "resume_from_prediction": 16
+      },
+      "resume_check": {
+        "date_pacific": "2026-11-26",
+        "gpu_reconnect_outcome": "You cannot currently connect to a GPU due to usage limits in Colab.",
+        "runtime": "Free Colab CPU",
+        "appraise_revision": "9c7e2e9590d90b02c46d2cf00e3be904867452ee",
+        "pymol_version": "3.2.0a0.post5859",
+        "run_id_preserved": true,
+        "reused_ordered_inputs": 3,
+        "reused_structures": 15,
+        "reused_measurements": 30,
+        "unchanged_verified_files": 45,
+        "cli_status": "blocked",
+        "cli_exit_code": 3,
+        "failure_code": "gpu_unavailable",
+        "first_missing_input": "b2AR_and_Nb80_vs_Nb6A5/1",
+        "resume_from_prediction": 16,
+        "replay_seconds": 0.497
+      }
+    },
+    "stock_port_attempts": [
+      {
+        "port": "3.1.18",
+        "loader": "upstream",
+        "elapsed_seconds": 43.241,
+        "peak_observed_device_mib": 11299,
+        "status": "failed before first structure",
+        "evidence": "Model exited during loader initialization."
+      },
+      {
+        "port": "3.1.18",
+        "loader": "upstream",
+        "elapsed_seconds": 44.308,
+        "peak_observed_device_mib": 11299,
+        "status": "failed before first structure",
+        "evidence": "Kernel oom_kill counter increased from 3 to 4 while running ESM-C."
+      },
+      {
+        "port": "3.1.18",
+        "loader": "streamed",
+        "elapsed_seconds": 338.382,
+        "peak_observed_device_mib": 11315,
+        "status": "failed before first structure",
+        "evidence": "ESM-C completed. The trunk expected 447 features and the pinned checkpoint supplied 451."
+      }
+    ],
+    "port_fix": "https://github.com/sokrypton/alphafold3/commit/d87fa1eacaf275847f69e7f3ea854c362985de18",
+    "streamed_candidate": {
+      "port": "3.1.20",
+      "install_seconds": 43.55,
+      "status": "completed the reciprocal two-nanobody run"
+    },
+    "mixed_backend_benchmark": {
+      "run_id": "1771fadf-bdf3-422a-bec7-c7c12b8980bd",
+      "status": "complete",
+      "ordered_inputs": 36,
+      "distinct_structures": 180,
+      "measurements": 360,
+      "colabfold2_preview_structures": 15,
+      "japanfold_esmfold2_fast_structures": 165,
+      "scientific_scope": "The first three ordered inputs are from ColabFold2 and the other 33 are from JapanFold. The accuracy estimate applies to the combined panel. Per-implementation accuracy requires a separate full panel.",
+      "comparison": {
+        "experimental_order": [
+          "Nb6B9",
+          "Nb6A9",
+          "Nb6A5",
+          "Nb6B11",
+          "Nb6A10",
+          "Nb80"
+        ],
+        "historical_order": [
+          "Nb6B9",
+          "Nb6A5",
+          "Nb6A9",
+          "Nb6A10",
+          "Nb6B11",
+          "Nb80"
+        ],
+        "ranks": {
+          "Nb6B9": 1.0,
+          "Nb6A9": 2.0,
+          "Nb6A5": 3.0,
+          "Nb6B11": 5.0,
+          "Nb6A10": 6.0,
+          "Nb80": 4.0
+        },
+        "spearman_rho": 0.8285714285714287,
+        "historical_rho": 0.8857142857142857,
+        "delta_from_historical": -0.05714285714285694,
+        "minimum_rho": 0.8285714285714286,
+        "meets_ranking_criterion": false,
+        "evidence": "ColabFold2 preview and JapanFold ESMFold2-Fast",
+        "spearman_rho_vs_alphafold2_order": 0.7142857142857143
+      },
+      "ranking_order": [
+        "Nb6B9",
+        "Nb6A9",
+        "Nb6A5",
+        "Nb80",
+        "Nb6B11",
+        "Nb6A10"
+      ],
+      "japanfold": {
+        "model": "esmfold2-fast",
+        "requested_params_without_seed": {
+          "fast": true,
+          "recycling_steps": 10,
+          "sampling_steps": 15,
+          "diffusion_samples": 1,
+          "output_format": "cif",
+          "write_pae": true
+        },
+        "logged_counts": {
+          "trunk": [
+            11
+          ],
+          "diffusion": [
+            11
+          ]
+        },
+        "processor_hour_USD": 0.26,
+        "settled_receipts": 25,
+        "processor_seconds": 2480.68,
+        "actual_charge_USD": 0.179149,
+        "authorized_cap_USD": 10.0,
+        "mean_charge_per_prediction_USD": 0.0010857515151515152,
+        "observed_per_target_p50_USD": 0.001013,
+        "observed_per_target_p90_USD": 0.001158,
+        "max_parallel_targets": 8,
+        "failed_targets": 0
+      },
+      "sha256": {
+        "ranking.csv": "14dc5d68a1c714f70a2c0b9579b5fe18bdaba4e17c15375fb54ed1adc56aec9d",
+        "measurements.csv": "d8f9a2a4174c6e9a243375d5a3502d98c729ff09096fda6f02e8961f4f5312d6",
+        "score_matrix.csv": "fbf8e8bbd68bb71af0bb8b520ed7d70fb8f86d789089ff35252b284fe3b0e633",
+        "heatmap.png": "d1f75f336ade9a61b38229378e4782c43a460194afb80df14d612def609b6fac"
+      },
+      "artifacts": {
+        "ranking.csv": "docs/results/esmfold2-mixed-b2ar-six-ranking.csv",
+        "score_matrix.csv": "docs/results/esmfold2-mixed-b2ar-six-score-matrix.csv",
+        "heatmap.png": "docs/results/esmfold2-mixed-b2ar-six-score-matrix.png"
+      },
+      "local_evidence": "data/japanfold-1771fadf"
+    },
+    "all_japanfold_benchmark": {
+      "run_id": "1771fadf-bdf3-422a-bec7-c7c12b8980bd",
+      "status": "complete",
+      "ordered_inputs": 36,
+      "distinct_structures": 180,
+      "measurements": 360,
+      "ranking_order": [
+        "Nb6B9",
+        "Nb6A9",
+        "Nb6A5",
+        "Nb6B11",
+        "Nb80",
+        "Nb6A10"
+      ],
+      "comparison": {
+        "experimental_order": [
+          "Nb6B9",
+          "Nb6A9",
+          "Nb6A5",
+          "Nb6B11",
+          "Nb6A10",
+          "Nb80"
+        ],
+        "historical_order": [
+          "Nb6B9",
+          "Nb6A5",
+          "Nb6A9",
+          "Nb6A10",
+          "Nb6B11",
+          "Nb80"
+        ],
+        "ranks": {
+          "Nb6B9": 1.0,
+          "Nb6A9": 2.0,
+          "Nb6A5": 3.0,
+          "Nb6B11": 4.0,
+          "Nb6A10": 6.0,
+          "Nb80": 5.0
+        },
+        "spearman_rho": 0.942857142857143,
+        "historical_rho": 0.8857142857142857,
+        "delta_from_historical": 0.05714285714285727,
+        "minimum_rho": 0.8285714285714286,
+        "meets_ranking_criterion": false,
+        "evidence": "JapanFold ESMFold2-Fast for all 180 structures",
+        "spearman_rho_vs_alphafold2_order": 0.7714285714285715
+      },
+      "previous_mixed_nb80_rank": 4.0,
+      "japanfold": {
+        "model": "esmfold2-fast",
+        "params_without_seed": {
+          "fast": true,
+          "recycling_steps": 10,
+          "sampling_steps": 15,
+          "diffusion_samples": 1,
+          "output_format": "cif",
+          "write_pae": true
+        },
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "logged_trunk_passes": 11,
+        "logged_diffusion_steps": 11,
+        "settled_receipts": 30,
+        "processor_seconds": 2698.25,
+        "rerun_charge_usd": 0.015712,
+        "total_charge_usd": 0.194861
+      },
+      "sha256": {
+        "ranking.csv": "6fab3487bd5eb96a34ea5e4f8ca14b83879363826bdc5ac88e3537d6c6bcc3d5",
+        "measurements.csv": "4c2e23d86216ea9d03384f56fb2e980600705d7a2462e33020fba18d81d92295",
+        "score_matrix.csv": "f7dd78bd885b6acf7136bc396cdddd85abf8d41df3b24e1c5a8333dfbb6eacef",
+        "heatmap.png": "a0652b1d1ad5cfa75b1635f8b520cb4576b7b2112561b9a73a0dee7c484d84a1"
+      },
+      "artifacts": {
+        "ranking.csv": "docs/results/esmfold2-japanfold-b2ar-six-ranking.csv",
+        "score_matrix.csv": "docs/results/esmfold2-japanfold-b2ar-six-score-matrix.csv",
+        "heatmap.png": "docs/results/esmfold2-japanfold-b2ar-six-score-matrix.png"
+      },
+      "local_evidence": "data/japanfold-1771fadf/all-japanfold-rerun"
+    }
+  },
+  "default_selection": "Custom receptor and binder sequences with sequence-only scoring. The Colab workflow recommends the validated AlphaFold2-multimer baseline for small panels and ESMFold2-Fast for speed above ten binders, especially on parallel JapanFold workers. ESMFold2-Fast remains experimental for ranking accuracy.",
+  "publication": {
+    "candidate_version": "1.3.2",
+    "merged": true,
+    "tag": "v1.3.2",
+    "published": true,
+    "workflow": "publish.yml",
+    "project": "appraise",
+    "environment": "pypi",
+    "pypi_publisher_verification": "PyPI lists xz-ding/APPRAISE, publish.yml, and environment pypi. The tagged workflow published both verified distributions.",
+    "github_environment": {
+      "name": "pypi",
+      "allowed_tags": [
+        "v1.3.2"
+      ],
+      "allowed_branches": []
+    },
+    "version_and_tag_available": true,
+    "local_artifact_check": {
+      "source_revision": "1f6de6b18250ff387bf261a72eec65121a551027",
+      "twine_check": "passed",
+      "installed_wheel_examples_and_resume": "passed",
+      "sha256": {
+        "appraise-1.3.2-py3-none-any.whl": "704651cc188e7f2709c798fc13bfb75fa90d2bd1fae95cec9dbecccb40bbc235",
+        "appraise-1.3.2.tar.gz": "70964b3558afa0ef78bf21647a2c11432702353a29b93c2c720dcbd9e539bc86"
+      }
+    },
+    "version": "1.3.2",
+    "merged_source_revision": "06bc9e024417c9fbbebf6250dd3e1991336f072a",
+    "pypi_url": "https://pypi.org/project/appraise/1.3.2/",
+    "workflow_run": "https://github.com/xz-ding/APPRAISE/actions/runs/45892092792",
+    "published_sha256": {
+      "appraise-1.3.2-py3-none-any.whl": "5c0f05c74aafbe2355c09f4c53bf5f28f86bc2e3fa3dffb3a02fa661ad97b40b",
+      "appraise-1.3.2.tar.gz": "178b92e967a4680fadfde15df48aa864512cc60b7caa6327421f5cf33f3b5786"
+    },
+    "fresh_pypi_install": "passed",
+    "fresh_pypi_examples": {
+      "b2ar-reference": {
+        "jobs": 36,
+        "structures": 180,
+        "measurements": 360,
+        "order": [
+          "Nb6B9",
+          "Nb6A5",
+          "Nb6A9",
+          "Nb6A10",
+          "Nb6B11",
+          "Nb80"
+        ],
+        "comparison": {
+          "experimental_order": [
+            "Nb6B9",
+            "Nb6A9",
+            "Nb6A5",
+            "Nb6B11",
+            "Nb6A10",
+            "Nb80"
+          ],
+          "historical_order": [
+            "Nb6B9",
+            "Nb6A5",
+            "Nb6A9",
+            "Nb6A10",
+            "Nb6B11",
+            "Nb80"
+          ],
+          "ranks": {
+            "Nb6B9": 1.0,
+            "Nb6A9": 3.0,
+            "Nb6A5": 2.0,
+            "Nb6B11": 5.0,
+            "Nb6A10": 4.0,
+            "Nb80": 6.0
+          },
+          "spearman_rho": 0.8857142857142858,
+          "historical_rho": 0.8857142857142857,
+          "delta_from_historical": 1.1102230246251565e-16,
+          "minimum_rho": 0.8285714285714286,
+          "meets_ranking_criterion": true,
+          "evidence": "published AlphaFold2 measurements"
+        },
+        "ranking_sha256": "d70c793d704f3f640a9a8123a0584fdade2bcea548931d4dc3b12bc31340c96c"
+      },
+      "b2ar-saved": {
+        "jobs": 2,
+        "structures": 10,
+        "measurements": 20,
+        "order": [
+          "Nb6B9",
+          "Nb80"
+        ],
+        "comparison": null,
+        "ranking_sha256": "e64e5e1fda63cde6d5d5803bd8e8f75fc7f7704990563f4e0a1cc870a9b911d1"
+      }
+    },
+    "activation_pr": "https://github.com/xz-ding/APPRAISE/pull/2",
+    "activation_merge": "fdb8cd14dab4393cceb8588fc8ff3013ec8c51cd",
+    "github_release": "https://github.com/xz-ding/APPRAISE/releases/tag/v1.3.2"
+  },
+  "next_action": {
+    "scientific_status": "The six-nanobody qualification remains experimental. Continue to present the AlphaFold2-multimer baseline alongside the ESMFold2-Fast speed recommendation."
+  },
+  "public_colab": {
+    "url": "https://colab.research.google.com/github/xz-ding/APPRAISE/blob/fdb8cd14dab4393cceb8588fc8ff3013ec8c51cd/notebooks/Colab_APPRAISE.ipynb",
+    "status": "passed",
+    "configuration": "Colab Python 3 CPU, saved-structure example",
+    "installed_version": "1.3.2",
+    "installed_source": "PyPI",
+    "setup_seconds": 14.83,
+    "elapsed_scoring_seconds": 69,
+    "ordered_inputs": 2,
+    "structures": 10,
+    "measurements": 20,
+    "ranking": [
+      "Nb6B9",
+      "Nb80"
+    ],
+    "python": "3.13.18",
+    "image": "release-colab-external-images_20261118-060058_RC00",
+    "run_id": "ef0d2245-e0ee-4feb-8535-8664cb2bd397",
+    "artifact_sha256": {
+      "heatmap.png": "dce83c2fe218a2fa11d3f02d302836f744d55fa8c2be9f1f86eb3b23317571db",
+      "measurements.csv": "652d9e8891d6159e96b0d12ba768c61c28bf09aaf36e7dedf46b7506808b8629",
+      "ranking.csv": "e64e5e1fda63cde6d5d5803bd8e8f75fc7f7704990563f4e0a1cc870a9b911d1"
+    },
+    "result_sha256": "ee7ed58560f3732a6aac559c4f88eb7c66168e77a0abcf871bf635603a31dd17",
+    "main_ci": "https://github.com/xz-ding/APPRAISE/actions/runs/45892804374"
+  },
+  "free_colab_range_check": {
+    "date": "2026-11-27",
+    "status": "passed",
+    "backend": "free_google_colab_t4",
+    "purpose": "Runtime and format checks for protein-only controls with the previously measured β₂AR construct.",
+    "source_main": "d56b71f8df3be5ce10781bd7bf8d29910629031d",
+    "runtime": {
+      "colab_release": "release-colab-external-images_20261118-060058_RC00",
+      "gpu": {
+        "compute_cap": "7.5",
+        "driver_version": "580.82.07",
+        "memory.free": "14913",
+        "memory.total": "15360",
+        "name": "Tesla T4"
+      },
+      "packages": {
+        "alphafold3-colabfold": "3.1.20",
+        "appraise": "1.3.2",
+        "dm-haiku": "0.0.17",
+        "huggingface-hub": "1.33.0",
+        "jax": "0.11.1",
+        "jax-cuda13-plugin": "0.11.1",
+        "jaxlib": "0.11.1",
+        "numpy": "2.4.6",
+        "nvidia-cuda-runtime-cu12": "12.9.79",
+        "pandas": "2.2.3",
+        "pymol-open-source": "3.2.0a0.post5859",
+        "tokamax": "0.0.11"
+      },
+      "platform": "linux",
+      "python": "3.13.16",
+      "system_memory_bytes": 13605818368
+    },
+    "cuda_version_reported_by_driver": "13.0",
+    "setup_seconds": {
+      "dependency_install": 11.69,
+      "weight_and_script_setup": 42.66,
+      "total": 63.15
+    },
+    "protocol": {
+      "attention": "xla",
+      "engine": "ColabFold2 preview ESMFold2-Fast",
+      "implementation": "3e1e1c19b304dd318e5b59c570ee9c91862b1dd5",
+      "port_version": "3.1.20",
+      "preview": "eb061aa6706959fdffe15e86d27ca08083d6ed8d",
+      "recycles": 10,
+      "samples_per_seed": 1,
+      "sampling_steps": 15,
+      "tower": "esmc",
+      "tower_loader_sha256": "304ed05b7717130cdfff74f9f1ce80efcde1c08d3b37b1dc42dddc8a66379efc",
+      "weight_storage": "int8",
+      "weights_repo": "sokrypton/af3-any-model",
+      "weights_revision": "6527d516857d9006063536809505951e2c30df9f"
+    },
+    "ordered_inputs": 2,
+    "predictions_per_input": 1,
+    "structures": 2,
+    "appraise_measurements": 4,
+    "msa": "query-only",
+    "anchor_site": "N-term",
+    "cases": [
+      {
+        "category": "peptide",
+        "status": "passed",
+        "chain_count": 3,
+        "chains": [
+          {
+            "id": "A",
+            "name": "Chignolin",
+            "role": "control",
+            "source": "https://www.rcsb.org/structure/1UAO",
+            "source_sha256": "047be99ed60b2fcda4e0aa43af01b7b11a2cf11c84a398c4d7c4ff6695670147",
+            "length": 10,
+            "sequence_sha256": "539b322bacb5376ca1c0a5ccad3196eb77b38dae8a09ae4a6cb83f40826936a7"
+          },
+          {
+            "id": "B",
+            "name": "TrpCageTC5b",
+            "role": "control",
+            "source": "https://www.rcsb.org/structure/1L2Y",
+            "source_sha256": "bb69f436df4243ef0fb0d1efb4acf2d4839509997b77f715e73cfaa91f70c7d5",
+            "length": 20,
+            "sequence_sha256": "19cebf871155837d795f57cbb6fcc40d006098dfebed5a1b449ee106ff6d0c30"
+          },
+          {
+            "id": "C",
+            "name": "b2AR",
+            "role": "receptor",
+            "source": "https://data.caltech.edu/records/kxjgj-tfk18",
+            "length": 314,
+            "sequence_sha256": "a817e5ddd60e6a38720157986c0f15d069427019d232aef935c371c2d7c7843f"
+          }
+        ],
+        "total_residues": 344,
+        "seed": 0,
+        "predictions": 1,
+        "seconds": {
+          "elapsed_seconds": 542.254,
+          "peak_observed_device_mib": 11331,
+          "sampling_interval_seconds": 1,
+          "weight_and_script_setup_seconds": 0.196
+        },
+        "feature_preparation_seconds": 442.5,
+        "native_inference_seconds": 84.29,
+        "quantification_seconds": 0.723,
+        "observed_chain_ids": [
+          "A",
+          "B",
+          "C"
+        ],
+        "native_confidence": {
+          "contact_probs": {
+            "shape": [
+              344,
+              344
+            ],
+            "unit": "probability"
+          },
+          "pae": {
+            "shape": [
+              344,
+              344
+            ],
+            "unit": "angstrom"
+          },
+          "token_count": 344
+        },
+        "native_iptm_present": true,
+        "outputs": {
+          "b2AR_and_Chignolin_vs_TrpCageTC5b_unrelaxed_model_1.cif": {
+            "bytes": 239662,
+            "sha256": "1e9743c100e71a2109260ec98cb80114b34f74ccde6c11b8b5527907f60bfedf"
+          },
+          "measurements.csv": {
+            "bytes": 3065,
+            "sha256": "716c50e1a96e83c0babbfa2785defe8320fe00f416c2c9a954355789df91edf1"
+          },
+          "native_confidences.json": {
+            "bytes": 1025945,
+            "sha256": "000e10fd4e50d3c536bca326946f80222a655a30565165b0c8fb02dfe9b9d468"
+          },
+          "prediction.log": {
+            "bytes": 5131,
+            "sha256": "b52108644a4493100ec666c04b32b1b4420f9d76286c183c2519b064b0723d47"
+          },
+          "summary_confidences.json": {
+            "bytes": 2882,
+            "sha256": "ed4680c8d1db6a967e89d5ec094003c11ad1b405ff34cd0a168feaf78fe21376"
+          }
+        },
+        "archive_bytes": 216319,
+        "archive_sha256": "d29f13e6ef5683d98b4dfaa6ca7bfc65c13cef5374979a0d953dacca786e15bc",
+        "colab_report_sha256": "8bb91eb314ebaac8630bd71a62361e141012791ca4ef976379f52d7b252aa290",
+        "measurements": 2,
+        "independent_wheel_measurements": 2
+      },
+      {
+        "category": "miniprotein",
+        "status": "passed",
+        "chain_count": 3,
+        "chains": [
+          {
+            "id": "A",
+            "name": "HP35N68H",
+            "role": "control",
+            "source": "https://www.rcsb.org/structure/1YRF",
+            "source_sha256": "7d04bf6f5fa2cdc48ee53038a4b40ad37fedb47977155d10de2c0cb80c50a038",
+            "length": 35,
+            "sequence_sha256": "5ba6ada7a80f669bdc6a5975db8c3d7c4ffa2b776540fb488c5655117ded7820"
+          },
+          {
+            "id": "B",
+            "name": "Crambin",
+            "role": "control",
+            "source": "https://www.rcsb.org/structure/1CRN",
+            "source_sha256": "a2a4b983b7cda1fb3783f3945242c6d2a42331cef50ee1c985c6e664350853b7",
+            "length": 46,
+            "sequence_sha256": "6f284e8edba221b51718d8f6864cb976e35f7708dd5bccd0c144b6ebe307be6d"
+          },
+          {
+            "id": "C",
+            "name": "b2AR",
+            "role": "receptor",
+            "source": "https://data.caltech.edu/records/kxjgj-tfk18",
+            "length": 314,
+            "sequence_sha256": "a817e5ddd60e6a38720157986c0f15d069427019d232aef935c371c2d7c7843f"
+          }
+        ],
+        "total_residues": 395,
+        "seed": 0,
+        "predictions": 1,
+        "seconds": {
+          "elapsed_seconds": 160.124,
+          "peak_observed_device_mib": 11331,
+          "sampling_interval_seconds": 1,
+          "weight_and_script_setup_seconds": 0.228
+        },
+        "feature_preparation_seconds": 22.08,
+        "native_inference_seconds": 126.57,
+        "quantification_seconds": 0.748,
+        "observed_chain_ids": [
+          "A",
+          "B",
+          "C"
+        ],
+        "native_confidence": {
+          "contact_probs": {
+            "shape": [
+              395,
+              395
+            ],
+            "unit": "probability"
+          },
+          "pae": {
+            "shape": [
+              395,
+              395
+            ],
+            "unit": "angstrom"
+          },
+          "token_count": 395
+        },
+        "native_iptm_present": true,
+        "outputs": {
+          "b2AR_and_HP35N68H_vs_Crambin_unrelaxed_model_1.cif": {
+            "bytes": 272227,
+            "sha256": "aa3812ba090acecd5b938a07a7012b26ad444dfae4eef71f7ccb486ce9d34f07"
+          },
+          "measurements.csv": {
+            "bytes": 3092,
+            "sha256": "bcbe18ee9b8295b164e03a14c72e5f7d9686bad11f85392276c52a2235e7cfc6"
+          },
+          "native_confidences.json": {
+            "bytes": 1392661,
+            "sha256": "effb4de75a628615d3779cefa9f9765338a50dd54bd8fec5becd71b31ce3718d"
+          },
+          "prediction.log": {
+            "bytes": 5118,
+            "sha256": "62eea77d731b922319dcaffbcd85d2cc9bca27057c681e4705e0341fee9ac469"
+          },
+          "summary_confidences.json": {
+            "bytes": 3242,
+            "sha256": "848188045e7ba0b688776993e64d42113334ae68e2dd18906ef49c567b2b6bc9"
+          }
+        },
+        "archive_bytes": 283479,
+        "archive_sha256": "db6d2203e0b9be9b5aad27e1a0e58ef0ee741429b362a6a69529b82083b31fa1",
+        "colab_report_sha256": "cdb0146b77df782703f8c8183a580185d0ff8fe28c34cbfe87d05ca80c21fc93",
+        "measurements": 2,
+        "independent_wheel_measurements": 2
+      }
+    ],
+    "runtime_notes": [
+      "The first feature-preparation stage included the ESM-C tower in a cold runtime.",
+      "The upstream port continued with XLA attention after its optional Tokamax autotuner reported an MLIR API error."
+    ],
+    "billing": {
+      "additional_cost_usd": 0,
+      "earlier_japanfold_charges_usd": 0.194861,
+      "tracked_plan_total_usd": 0.194861,
+      "authorized_total_usd": 20
+    },
+    "local_evidence": "data/appraise-runtime-2026-11-27",
+    "local_regression": {
+      "passed": 45,
+      "passed_subtests": 5
+    }
+  },
+  "previous_free_colab_range_check": {
+    "date": "2026-11-26",
+    "configuration": "Google Colab free Tesla T4",
+    "status": "blocked_by_colab_gpu_usage_limit",
+    "allocation_attempts": 1,
+    "next_action": "When free T4 allocation is available, run the plan's peptide and miniprotein runtime and format checks."
+  },
+  "previous_release_1_4_0": {
+    "as_of": "2026-11-28",
+    "plan_sha256": "3337349356d7503966539223616ed40017c56cf653a7e9ae355038ca650a66e2",
+    "status": "published_and_verified",
+    "package_pr": "https://github.com/xz-ding/APPRAISE/pull/5",
+    "package_merge": "2152029a8cec4d280e63c7e16c7ab4c099ce7569",
+    "activation_pr": "https://github.com/xz-ding/APPRAISE/pull/6",
+    "activation_merge": "7a1ca9289381e9dd7656fe3659a5d51a08fc4ae5",
+    "publication": {
+      "tag": "v1.4.0",
+      "pypi_url": "https://pypi.org/project/appraise/1.4.0/",
+      "workflow": "https://github.com/xz-ding/APPRAISE/actions/runs/46158945514/attempts/2",
+      "files": {
+        "appraise-1.4.0-py3-none-any.whl": "587d164f106a8c81ef5b0c94c9c777ec9f3c5cb24b0108fc3ba4e43b7bd2a516",
+        "appraise-1.4.0.tar.gz": "bff19175a4a1978a45c703660693eeaa20362848272907b660719b33e80d7ad3"
+      },
+      "first_attempt": "GitHub environment restricted deployment to v1.3.2 before the exact v1.4.0 tag was added.",
+      "github_release": "https://github.com/xz-ding/APPRAISE/releases/tag/v1.4.0",
+      "fresh_pypi_examples": {
+        "b2ar-reference": {
+          "jobs": 36,
+          "structures": 180,
+          "measurements": 360,
+          "order": [
+            "Nb6B9",
+            "Nb6A5",
+            "Nb6A9",
+            "Nb6A10",
+            "Nb6B11",
+            "Nb80"
+          ],
+          "comparison": {
+            "experimental_order": [
+              "Nb6B9",
+              "Nb6A9",
+              "Nb6A5",
+              "Nb6B11",
+              "Nb6A10",
+              "Nb80"
+            ],
+            "historical_order": [
+              "Nb6B9",
+              "Nb6A5",
+              "Nb6A9",
+              "Nb6A10",
+              "Nb6B11",
+              "Nb80"
+            ],
+            "ranks": {
+              "Nb6B9": 1.0,
+              "Nb6A9": 3.0,
+              "Nb6A5": 2.0,
+              "Nb6B11": 5.0,
+              "Nb6A10": 4.0,
+              "Nb80": 6.0
+            },
+            "spearman_rho": 0.8857142857142858,
+            "historical_rho": 0.8857142857142857,
+            "delta_from_historical": 1.1102230246251565e-16,
+            "minimum_rho": 0.8285714285714286,
+            "meets_ranking_criterion": true,
+            "evidence": "published AlphaFold2 measurements"
+          },
+          "ranking_sha256": "d70c793d704f3f640a9a8123a0584fdade2bcea548931d4dc3b12bc31340c96c"
+        },
+        "b2ar-saved": {
+          "jobs": 2,
+          "structures": 10,
+          "measurements": 20,
+          "order": [
+            "Nb6B9",
+            "Nb80"
+          ],
+          "comparison": null,
+          "ranking_sha256": "e64e5e1fda63cde6d5d5803bd8e8f75fc7f7704990563f4e0a1cc870a9b911d1"
+        }
+      }
+    },
+    "candidate": {
+      "source": "15ab3512702a479153362f3966324a6583f1b5f0",
+      "notebook_revision": "79acf31621d693461499cd77a1192afe6f4e4c52",
+      "ci": "https://github.com/xz-ding/APPRAISE/actions/runs/46158439429",
+      "colab_cpu_custom": {
+        "status": "passed",
+        "engine": "structures",
+        "setup_seconds": 32.39,
+        "elapsed_seconds": 31.893,
+        "structures": 2,
+        "measurements": 4,
+        "run_id": "9f2b158f-1901-49f2-9514-56f2b10e507c",
+        "artifact_sha256": {
+          "measurements.csv": "305d1e60ba80e954c21cc1db9cd3b76f7f312bd439e78a8f66c40b023354ad31",
+          "ranking.csv": "7b9815b83ff3b5be7484598a47f5ec408f223d040992a3bb5dbfc3dd9aed2449",
+          "heatmap.png": "968830bcc478324cf568085b235b1138b4416b14cba0e6a568bc8aa9e914fb11"
+        }
+      },
+      "optional_amber_smoke": {
+        "status": "passed",
+        "colabfold": "1.6.3",
+        "openmm": "8.6.1",
+        "pdbfixer": "1.12.0",
+        "chains": [
+          "A",
+          "B",
+          "C"
+        ],
+        "seconds": 59.171,
+        "platform": "Colab CPU",
+        "iteration_limit": 1,
+        "template_binaries": [
+          "hhsearch",
+          "kalign"
+        ]
+      }
+    },
+    "activation_ci": {
+      "url": "https://github.com/xz-ding/APPRAISE/actions/runs/46159139287",
+      "tests_passed": 48,
+      "subtests_passed": 8
+    },
+    "public_colab_cpu": {
+      "status": "passed",
+      "url": "https://colab.research.google.com/github/xz-ding/APPRAISE/blob/7a1ca9289381e9dd7656fe3659a5d51a08fc4ae5/notebooks/Colab_APPRAISE.ipynb",
+      "notebook_git_blob": "f84bd67944a263ca68a89816895892bd61f3c577",
+      "ranking": [
+        "Nb6B9",
+        "Nb80"
+      ],
+      "source": "PyPI",
+      "version": "1.4.0",
+      "setup_seconds": 12.44,
+      "elapsed_seconds": 59.937,
+      "run_id": "13f680c6-b89f-4d67-8062-cf5ccf739573",
+      "python": "3.13.18",
+      "runtime_image": "release-colab-external-images_20261118-060058_RC00",
+      "predictions": 10,
+      "measurements": 20,
+      "sha256": {
+        "heatmap.png": "dce83c2fe218a2fa11d3f02d302836f744d55fa8c2be9f1f86eb3b23317571db",
+        "measurements.csv": "652d9e8891d6159e96b0d12ba768c61c28bf09aaf36e7dedf46b7506808b8629",
+        "ranking.csv": "e64e5e1fda63cde6d5d5803bd8e8f75fc7f7704990563f4e0a1cc870a9b911d1"
+      },
+      "result_sha256": "83fd9bf9568df52ca75b785a2022a7640e78fbf60ea990b86cfa4094f448f483"
+    },
+    "short_protein_replay": [
+      {
+        "case": "peptide",
+        "total_residues": 344,
+        "rows_reproduced": 2,
+        "archive_sha256": "d29f13e6ef5683d98b4dfaa6ca7bfc65c13cef5374979a0d953dacca786e15bc"
+      },
+      {
+        "case": "miniprotein",
+        "total_residues": 395,
+        "rows_reproduced": 2,
+        "archive_sha256": "db6d2203e0b9be9b5aad27e1a0e58ef0ee741429b362a6a69529b82083b31fa1"
+      }
+    ],
+    "benchmark_audit": {
+      "all_japanfold_benchmark": {
+        "order": [
+          "Nb6B9",
+          "Nb6A9",
+          "Nb6A5",
+          "Nb6B11",
+          "Nb80",
+          "Nb6A10"
+        ],
+        "spearman_rho": 0.942857142857143,
+        "nb80_rank": 5.0,
+        "structures": 180,
+        "measurements": 360,
+        "meets_ranking_criterion": false
+      },
+      "mixed_backend_benchmark": {
+        "order": [
+          "Nb6B9",
+          "Nb6A9",
+          "Nb6A5",
+          "Nb80",
+          "Nb6B11",
+          "Nb6A10"
+        ],
+        "spearman_rho": 0.8285714285714287,
+        "nb80_rank": 4.0,
+        "structures": 180,
+        "measurements": 360,
+        "meets_ranking_criterion": false
+      },
+      "published_alphafold2": {
+        "order": [
+          "Nb6B9",
+          "Nb6A5",
+          "Nb6A9",
+          "Nb6A10",
+          "Nb6B11",
+          "Nb80"
+        ],
+        "spearman_rho": 0.8857142857142858,
+        "nb80_rank": 6.0,
+        "structures": 180,
+        "measurements": 360,
+        "meets_ranking_criterion": true
+      },
+      "budget": {
+        "authorized_usd": 20,
+        "spent_usd": 0.194861,
+        "additional_spend_usd": 0
+      }
+    },
+    "public_colab_custom": {
+      "status": "passed",
+      "source": "PyPI",
+      "version": "1.4.0",
+      "setup_seconds": 9.1,
+      "elapsed_seconds": 14.932,
+      "run_id": "5b4fd3ac-9372-4350-84a3-56401a95f53d",
+      "python": "3.13.18",
+      "runtime_image": "release-colab-external-images_20261118-060058_RC00",
+      "predictions": 2,
+      "measurements": 4,
+      "sha256": {
+        "heatmap.png": "968830bcc478324cf568085b235b1138b4416b14cba0e6a568bc8aa9e914fb11",
+        "measurements.csv": "305d1e60ba80e954c21cc1db9cd3b76f7f312bd439e78a8f66c40b023354ad31",
+        "ranking.csv": "7b9815b83ff3b5be7484598a47f5ec408f223d040992a3bb5dbfc3dd9aed2449"
+      },
+      "result_sha256": "f8020c209dad3c503f167e82863efab0ba71b3ac79c2a2dca6b7cca1d1da4e94"
+    },
+    "public_colab_gpu": {
+      "status": "passed",
+      "appraise_version": "1.3.2",
+      "source": "PyPI",
+      "gpu_tier": "free Colab",
+      "runtime": {
+        "colab_release": "release-colab-external-images_20261118-060058_RC00",
+        "gpu": {
+          "compute_cap": "7.5",
+          "driver_version": "580.82.07",
+          "memory.free": "14913",
+          "memory.total": "15360",
+          "name": "Tesla T4"
+        },
+        "packages": {
+          "appraise": "1.3.2",
+          "colabfold": "1.6.3",
+          "colabfold-binaries": "0.1.0",
+          "dm-haiku": "0.0.17",
+          "huggingface-hub": "1.33.0",
+          "jax": "0.11.1",
+          "jax-cuda13-plugin": "0.11.1",
+          "jaxlib": "0.11.1",
+          "numpy": "2.4.6",
+          "nvidia-cuda-runtime-cu12": "12.9.79",
+          "openmm": "8.6.1",
+          "pandas": "2.2.3",
+          "pymol-open-source": "3.2.0a0.post5859"
+        },
+        "platform": "linux",
+        "python": "3.13.16",
+        "system_memory_bytes": 13605810176
+      },
+      "protocol": {
+        "colabfold": "84c27d9cc500489fd9b97545d2325b9d00f251d5",
+        "engine": "AlphaFold2-multimer v2",
+        "msa": "mmseqs2_uniref_env",
+        "recycles": 3,
+        "relax": false,
+        "templates": true
+      },
+      "ordered_inputs": 2,
+      "predictions": 10,
+      "measurements": 20,
+      "ranking": [
+        "Nb6B9",
+        "Nb80"
+      ],
+      "run_id": "84c95c08-d902-4256-b2a8-b157d9801f24",
+      "setup_seconds": 36.5,
+      "elapsed_seconds": 3089.279,
+      "peak_mib": 3467,
+      "median_model_command_seconds": 299.8485,
+      "sha256": {
+        "heatmap.png": "d723c9c477864dfc230cee2e142a5d188e865d17d6c4bc963de0ef70bc4a3237",
+        "measurements.csv": "f7176250cdeafeef635f111ac43531e516113eb7e7582eea68e6aae92313293c",
+        "ranking.csv": "60278f416dfabe9e143a72d2d0a0fb6363c2a348cb97805137d995e878cb1b11"
+      },
+      "result_sha256": "d0554e2ae9c0a10964159ae168c572030aafbbf50b8f25576a2dfac9ef323b0e",
+      "manifest_sha256": "ebe794278ba6a65d38bdc80d8cbfa6d0020db0a7a2bc01fc594f71188f9999f5",
+      "structure_hashes": {
+        "b2AR_and_Nb6B9_vs_Nb80/1": "6dcdb73cfde285f80378edbc6f680d9268e1868d0edf241ccbb114e56762bcd9",
+        "b2AR_and_Nb6B9_vs_Nb80/2": "74bdaaffabcb31ba0589791122e8275387912b0e76c3dec1056f40b7d895f432",
+        "b2AR_and_Nb6B9_vs_Nb80/3": "d9623a7f67e9f89c5bbee70bb9a38a3ba30fea8017d71b9a3fd06a09c5df9888",
+        "b2AR_and_Nb6B9_vs_Nb80/4": "27d648ce05fc1e972094d9bf0ecbfdd1f2927c8d52e54a5c012702e9c23ac0cd",
+        "b2AR_and_Nb6B9_vs_Nb80/5": "0088ac055729669e562dd6bf29a1a2bb83b16f89106e1884fa9a9fec75ed13d2",
+        "b2AR_and_Nb80_vs_Nb6B9/1": "6f30fe643a6da1845642f2427bd4473b9444b2668831459bbaa09edeaeae6b4d",
+        "b2AR_and_Nb80_vs_Nb6B9/2": "4894e0e8d1f4c06789eea4e6687f264fe23953b3b968ea7a54b2f1e7463c3378",
+        "b2AR_and_Nb80_vs_Nb6B9/3": "84d1ecdb8dde1c3a70b8ab98c8c97249fa998cbddaa55e2d7843f6392875d77e",
+        "b2AR_and_Nb80_vs_Nb6B9/4": "82ce30688bec2440b309bdf2a7d0a632c9fa2b13367d7865b6d017a490efd3e3",
+        "b2AR_and_Nb80_vs_Nb6B9/5": "6035a256e2bd413c39a0a5b98275b4196e57ec72c720166f05c39939f10258fc"
+      }
+    },
+    "custom_adapter_check": {
+      "release": "1.4.0",
+      "execution": "CPU fixture with a stubbed model subprocess",
+      "adapters": {
+        "colabfold": {
+          "chain_lengths": [
+            10,
+            20,
+            314
+          ],
+          "ordered_chain_ids": [
+            "A",
+            "B",
+            "C"
+          ],
+          "protocol_serialization": "passed"
+        },
+        "esmfold2-fast": {
+          "chain_lengths": [
+            10,
+            20,
+            314
+          ],
+          "ordered_chain_ids": [
+            "A",
+            "B",
+            "C"
+          ],
+          "protocol_serialization": "passed"
+        }
+      }
+    },
+    "released_custom_t4": {
+      "status": "passed",
+      "appraise_version": "1.4.0",
+      "source": "PyPI",
+      "run_id": "e272463d-11a5-49e9-803e-318d13e659e8",
+      "elapsed_seconds": 704.713,
+      "setup_seconds": 18.753,
+      "predictions": 2,
+      "measurements": 4,
+      "runtime": {
+        "colab_release": "release-colab-external-images_20261118-060058_RC00",
+        "gpu": {
+          "compute_cap": "7.5",
+          "driver_version": "580.82.07",
+          "memory.free": "14913",
+          "memory.total": "15360",
+          "name": "Tesla T4"
+        },
+        "packages": {
+          "alphafold3-colabfold": "3.1.20",
+          "appraise": "1.4.0",
+          "dm-haiku": "0.0.17",
+          "huggingface-hub": "1.33.0",
+          "jax": "0.11.1",
+          "jax-cuda13-plugin": "0.11.1",
+          "jaxlib": "0.11.1",
+          "numpy": "2.4.6",
+          "nvidia-cuda-runtime-cu12": "12.9.79",
+          "pandas": "2.2.3",
+          "pymol-open-source": "3.2.0a0.post5859",
+          "tokamax": "0.0.11"
+        },
+        "platform": "linux",
+        "python": "3.13.16",
+        "system_memory_bytes": 13605810176
+      },
+      "protocol": {
+        "attention": "xla",
+        "engine": "ColabFold2 preview ESMFold2-Fast",
+        "implementation": "3e1e1c19b304dd318e5b59c570ee9c91862b1dd5",
+        "port_version": "3.1.20",
+        "preview": "eb061aa6706959fdffe15e86d27ca08083d6ed8d",
+        "recycles": 10,
+        "samples_per_seed": 1,
+        "sampling_steps": 15,
+        "tower": "esmc",
+        "tower_loader_sha256": "304ed05b7717130cdfff74f9f1ce80efcde1c08d3b37b1dc42dddc8a66379efc",
+        "weight_storage": "int8",
+        "weights_repo": "sokrypton/af3-any-model",
+        "weights_revision": "6527d516857d9006063536809505951e2c30df9f"
+      },
+      "max_complex_residues": 344,
+      "ranking_order": [
+        "TrpCageTC5b",
+        "Chignolin"
+      ],
+      "peak_mib": 11331,
+      "runtime_note": "The first prediction continued with XLA after the optional Tokamax autotuner reported an MLIR API error.",
+      "sha256": {
+        "measurements.csv": "cf5c20987736075363cbb86d4edbac7a00ec0020fbc2cbfe910656c6b09aed9c",
+        "ranking.csv": "c97e87bc720517f4a0a64a7716970625833e5b8d8468edb7c96d6001db4e247c",
+        "heatmap.png": "bf1b51a53a3a69bb9e44abb9fd1894802d62ba8687e2a66fd6abbcdac7988742"
+      }
+    },
+    "version": "1.4.0",
+    "follow_ups": {
+      "esmfold2": "Retain ESMFold2-Fast as experimental. The hosted six-nanobody panel missed the last-place criterion.",
+      "japanfold": "The support guide records a future native API workflow for submission, monitoring, spending, and downstream scoring.",
+      "skempi": "The eligibility and analysis protocol in section 7 is a follow-up beyond the first-release qualification."
+    }
+  },
+  "previous_release_1_5_0": {
+    "version": "1.5.0",
+    "as_of": "2026-11-29",
+    "status": "published_and_public_colab_verified",
+    "plan_sha256": "3337349356d7503966539223616ed40017c56cf653a7e9ae355038ca650a66e2",
+    "package_pr": "https://github.com/xz-ding/APPRAISE/pull/8",
+    "package_merge": "6cc30ff2fed74a3931b733c4af2d1314aca5e094",
+    "publication": {
+      "tag": "v1.5.0",
+      "pypi_url": "https://pypi.org/project/appraise/1.5.0/",
+      "workflow": "https://github.com/xz-ding/APPRAISE/actions/runs/46276478383",
+      "sha256": {
+        "appraise-1.5.0-py3-none-any.whl": "ecd7fcef127ac65cbb843cc8846443816f71b66c2e9d1971b0f6070afed3b7dd",
+        "appraise-1.5.0.tar.gz": "7bb41fbca7e113fd8f30de0a938ed32433be5808283ae647ec14fc4c88c114cd"
+      }
+    },
+    "public_colab_japanfold": {
+      "date": "2026-11-29",
+      "status": "complete",
+      "notebook_url": "https://colab.research.google.com/github/xz-ding/APPRAISE/blob/c2811bfc35f00fb7995e6a9db73c33c23afebdb6/notebooks/Colab_APPRAISE.ipynb",
+      "notebook_git_blob": "e4770e764a0872d4193e14eb1370fd33dc08a629",
+      "model": "esmfold2-fast",
+      "panel": "Two nanobodies binding activated β₂AR",
+      "ordered_inputs": 2,
+      "predictions": 10,
+      "measurements": 20,
+      "elapsed_seconds": 198.061,
+      "biller": "JapanFold (ai&)",
+      "currency": "USD",
+      "parallel_limit": 2,
+      "estimated_total_usd": 0.019,
+      "cap_micros": 250000,
+      "settled_micros": 12311,
+      "reserved_micros": 0,
+      "closed_receipts": 10,
+      "ranking_order": [
+        "Nb6B9",
+        "Nb80"
+      ],
+      "ranking_csv": "docs/results/colab-japanfold-esmfold2-fast-b2ar-two-ranking.csv",
+      "sha256": {
+        "heatmap.png": "32d9928ad351fc42335ae16cc90466d7063174aae082398c7027fc03fc3a8cf6",
+        "measurements.csv": "49a1e51bcd3a81caf13fcaeb6b9a7f26c4b8cf590f38a02d31612c0293540682",
+        "ranking.csv": "b4742905d4b8e7c3dda00e4a16a560940d61a236119245383d8a0b4926cbfa9a"
+      }
+    },
+    "scientific_qualification": "ESMFold2-Fast remains experimental under the six-nanobody criteria recorded in esmfold2.all_japanfold_benchmark."
+  },
+  "previous_release_1_6_2": {
+    "version": "1.6.2",
+    "as_of": "2026-11-29",
+    "status": "published_and_verified_in_colab",
+    "plan_sha256": "3337349356d7503966539223616ed40017c56cf653a7e9ae355038ca650a66e2",
+    "package_pr": "https://github.com/xz-ding/APPRAISE/pull/18",
+    "package_merge": "75e433f9b1bcc6b5b52cfc5c9703d02862c78a3e",
+    "implementation_prs": [
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "publication": {
+      "tag": "v1.6.2",
+      "pypi_url": "https://pypi.org/project/appraise/1.6.2/",
+      "workflow": "https://github.com/xz-ding/APPRAISE/actions/runs/46326742825",
+      "sha256": {
+        "appraise-1.6.2-py3-none-any.whl": "685e7a6d9d5f3453e6ce85bac2e622e5cc49e3776d33e37a6346be3c558426b0",
+        "appraise-1.6.2.tar.gz": "8e534ca41824e7782a9fc9cd43b28115a79284900e864fcc0534b37cfa31ba1b"
+      }
+    },
+    "root_notebook": "Colab_APPRAISE.ipynb",
+    "public_colab_custom_ranking": {
+      "date": "2026-11-29",
+      "appraise_version": "1.6.1",
+      "status": "complete",
+      "notebook_commit": "2b6888a520a912bcbe356dd65e6316fea482e140",
+      "notebook_blob": "7a8149c316000f3b1113965773712ef190137c4c",
+      "inputs": "pasted FASTA receptor and named CSV binders",
+      "scoring_mode": "soluble (sequence-only)",
+      "receptor": "b2AR",
+      "binder_names": [
+        "Nb6B9",
+        "Nb80"
+      ],
+      "engine": "JapanFold ESMFold2-Fast",
+      "ordered_inputs": 2,
+      "predictions_per_input": 5,
+      "residues_per_complex": 554,
+      "predictions": 10,
+      "measurements": 20,
+      "seconds": 222.464,
+      "physical_chain_rows": 30,
+      "distinct_opponents_per_binder": 1,
+      "biller": "JapanFold (ai&)",
+      "currency": "USD",
+      "estimated_usd": 0.019,
+      "estimate_wall_minutes": [
+        4,
+        8
+      ],
+      "cap_micros": 250000,
+      "settled_micros": 12582,
+      "reserved_micros": 0,
+      "parallel_limit": 2,
+      "closed_receipts": 10,
+      "closed_receipt_amounts_micros": [
+        1590,
+        867,
+        1880,
+        1012,
+        1737,
+        1013,
+        1012,
+        1446,
+        1013,
+        1012
+      ],
+      "aggregate_receipt_sha256": "4f6aeab7130f9c7aeccadb0992a26528c220ca5192a8461be0e2d1998c968ec1",
+      "ranking_csv": "docs/results/colab-custom-b2ar-two-ranking.csv",
+      "output_sha256": {
+        "ranking.csv": "e4a138d36f368969185e1bf3803ff9f9d0b4a01bad77095af142cd13a568c2d1",
+        "coverage.csv": "4a1a0058744437863e14a3b7e20559034581773989f67326688cca557c8da2a6",
+        "competition_results.csv": "2f06fbe3712db9e47dec7d17009699f5a723b32353431de164f867b40d5793fe",
+        "confidence_summary.csv": "7be33397dc00a79ddf0a29e91d549c664c2faf636d9ba2b01a8271bcb51be8ff",
+        "model_confidence_summary.csv": "9a21681afc13c923473ef921adc36ac5cbeeb8d303eed0051b62dda70b1d17df",
+        "chain_interfaces.csv": "c2f16baa63524cc8fea1b18008ca381ce200b013d150dc499b0b527f59d2fe13",
+        "score_matrix.csv": "f2136578ae5cdf0e8e2581e043ace991ed4e86b9fd4c0131f83474e7e3bbd8d9",
+        "heatmap.png": "13cadc6c8d33d8c0ef3a84830aca0b0895b3b6fe07867c9fe7019f80eb198a10"
+      },
+      "mean_complex_plddt": 81.85208566369563,
+      "mean_complex_ptm": 0.64703,
+      "mean_complex_iptm": 0.38869,
+      "mean_winning_binder_receptor_iptm": 0.41457,
+      "mean_losing_binder_receptor_iptm": 0.11902,
+      "chain_to_rest_iptm": {
+        "models_with_value": 0,
+        "eligible_models": 10
+      },
+      "shortlist_export": {
+        "name": "Nb6B9",
+        "residues": 120,
+        "rows": 1
+      },
+      "resume": {
+        "additional_charge_usd": 0,
+        "same_receipt_set": true,
+        "same_output_checksums": true
+      },
+      "cumulative_test_spend_usd": 0.219754,
+      "cumulative_japanfold_budget_usd": 10
+    },
+    "ui_and_monitoring_checks": {
+      "focused_local_tests": 74,
+      "passing_subtests": 8,
+      "simulated_multi_hour_rate_change": true,
+      "live_paste_workflow": true,
+      "file_upload_widget_payload_verified": true,
+      "native_file_picker_automated": false
+    },
+    "scientific_qualification": "The six-nanobody cohort and criterion are recorded under esmfold2.all_japanfold_benchmark. The speed recommendation does not change that result.",
+    "colab_replay": {
+      "appraise_version": "1.6.2",
+      "source": "public PyPI",
+      "predictions": 10,
+      "settled_micros": 12582,
+      "additional_micros": 0,
+      "same_receipt_set": true,
+      "worker_api_key_supplied": false
+    }
+  },
+  "previous_release_1_7_0": {
+    "version": "1.7.0",
+    "as_of": "2026-11-29",
+    "status": "published_and_verified_in_colab",
+    "plan_sha256": "3337349356d7503966539223616ed40017c56cf653a7e9ae355038ca650a66e2",
+    "package_pr": "https://github.com/xz-ding/APPRAISE/pull/20",
+    "package_merge": "977d418b1f84a11685cb27dd15f041a0b7f39d47",
+    "publication": {
+      "tag": "v1.7.0",
+      "pypi_url": "https://pypi.org/project/appraise/1.7.0/",
+      "workflow": "https://github.com/xz-ding/APPRAISE/actions/runs/46330851886",
+      "sha256": {
+        "appraise-1.7.0-py3-none-any.whl": "b8448ec025a08183dc05fda85a7e77c046623ee3d4ab196ba009d2b1dd3309d3",
+        "appraise-1.7.0.tar.gz": "3e5a1592ca20c0cdb0891445922f8bf22ec631c2b3f9eb6e971b346aa72f5671"
+      }
+    },
+    "root_notebook": "Colab_APPRAISE.ipynb",
+    "public_colab": {
+      "notebook_commit": "46ac318cfe72f5bce4b3e235012e0b6157107708",
+      "notebook_blob": "286f16d70be9d768bade7681bfdf1fcc8f99f84e",
+      "runtime": "standard Colab CPU",
+      "package_source": "PyPI",
+      "default_input": "My own sequences",
+      "fresh_starting_seed": 42,
+      "paper_scoring_options": [
+        "Scoring v1.0",
+        "Scoring v1.1",
+        "Scoring v1.2"
+      ],
+      "japanfold_setup_guide_expanded": true,
+      "folding_jobs_submitted": 0,
+      "japanfold_charge_usd": 0,
+      "examples": [
+        {
+          "preset": "b2ar-saved",
+          "source": "published AlphaFold2-multimer structures",
+          "models": 10,
+          "measurements": 20,
+          "ordered_inputs": 2,
+          "observed_opponents_per_binder": 1,
+          "ranking": [
+            "Nb6B9",
+            "Nb80"
+          ],
+          "displayed_mean_delta_B": [
+            39.32,
+            -39.32
+          ]
+        },
+        {
+          "preset": "b2ar-reference",
+          "source": "published AlphaFold2-multimer measurements",
+          "models": 180,
+          "measurements": 360,
+          "ordered_inputs": 36,
+          "observed_opponents_per_binder": 5,
+          "ranking": [
+            "Nb6B9",
+            "Nb6A5",
+            "Nb6A9",
+            "Nb6A10",
+            "Nb6B11",
+            "Nb80"
+          ],
+          "displayed_mean_delta_B": [
+            37.64,
+            16.78,
+            0.1,
+            -1.92,
+            -11.97,
+            -40.62
+          ]
+        }
+      ]
+    },
+    "cumulative_japanfold_test_spend_usd": 0.219754,
+    "cumulative_japanfold_test_budget_usd": 10
+  },
+  "previous_release_1_8_0": {
+    "version": "1.8.0",
+    "as_of": "2026-12-11",
+    "status": "published_and_artifacts_verified",
+    "package_pr": "https://github.com/xz-ding/APPRAISE/pull/22",
+    "package_merge": "c2b54d17933b010f5b9cdf569cd4b9b81302b3f4",
+    "publication": {
+      "tag": "v1.8.0",
+      "pypi_url": "https://pypi.org/project/appraise/1.8.0/",
+      "workflow": "https://github.com/xz-ding/APPRAISE/actions/runs/48912775390",
+      "sha256": {
+        "appraise-1.8.0-py3-none-any.whl": "3dfd16f19ba9284c9eabbe5430afef132aa3f3d282ad5219011110f50cb85cb0",
+        "appraise-1.8.0.tar.gz": "42cb3d025ebecc17ac4246a23bd60930631c8e68626a31476e89690f3786ee44"
+      }
+    },
+    "root_notebook": "Colab_APPRAISE.ipynb",
+    "notebook_commit": "cb21ba5bff6849e71d2f31aafceee662f93cdda9",
+    "notebook_blob": "cf72a12a747c5017b3e429b796db314d2b647df8",
+    "verification": {
+      "installed_wheel_examples": {
+        "b2ar-reference": {
+          "jobs": 36,
+          "structures": 180,
+          "measurements": 360,
+          "order": [
+            "Nb6B9",
+            "Nb6A5",
+            "Nb6A9",
+            "Nb6A10",
+            "Nb6B11",
+            "Nb80"
+          ],
+          "comparison": {
+            "experimental_order": [
+              "Nb6B9",
+              "Nb6A9",
+              "Nb6A5",
+              "Nb6B11",
+              "Nb6A10",
+              "Nb80"
+            ],
+            "historical_order": [
+              "Nb6B9",
+              "Nb6A5",
+              "Nb6A9",
+              "Nb6A10",
+              "Nb6B11",
+              "Nb80"
+            ],
+            "ranks": {
+              "Nb6B9": 1.0,
+              "Nb6A9": 3.0,
+              "Nb6A5": 2.0,
+              "Nb6B11": 5.0,
+              "Nb6A10": 4.0,
+              "Nb80": 6.0
+            },
+            "spearman_rho": 0.8857142857142858,
+            "historical_rho": 0.8857142857142857,
+            "delta_from_historical": 1.1102230246251565e-16,
+            "minimum_rho": 0.8285714285714286,
+            "meets_ranking_criterion": true,
+            "evidence": "published AlphaFold2 measurements"
+          },
+          "ranking_sha256": "d70c793d704f3f640a9a8123a0584fdade2bcea548931d4dc3b12bc31340c96c"
+        },
+        "b2ar-saved": {
+          "jobs": 2,
+          "structures": 10,
+          "measurements": 20,
+          "order": [
+            "Nb6B9",
+            "Nb80"
+          ],
+          "comparison": null,
+          "ranking_sha256": "e64e5e1fda63cde6d5d5803bd8e8f75fc7f7704990563f4e0a1cc870a9b911d1"
+        }
+      },
+      "first_run_advice_binders": 50,
+      "preview_test": {
+        "binders": 51,
+        "predictions_per_order": 5,
+        "models": 12750,
+        "jobs_submitted": 0
+      },
+      "hullrad_v81_reference": {
+        "structure": "b2AR_and_Nb6B9_vs_Nb80_unrelaxed_rank_1_model_1.pdb.gz",
+        "chain": "D",
+        "dmax_angstrom": 93.3908534,
+        "axial_ratio": 2.1775883,
+        "rminor_angstrom": 21.4436433
+      },
+      "hosted_regressions": {
+        "models": [
+          "opendde-v2",
+          "mol1"
+        ],
+        "catalog": "JapanFold public API",
+        "prediction_responses": "simulated with archived structures",
+        "scoring": "headless PyMOL and APPRAISE"
+      }
+    }
+  },
+  "previous_release_1_8_1": {
+    "version": "1.8.1",
+    "as_of": "2026-12-11",
+    "status": "published_and_artifacts_verified",
+    "package_pr": "https://github.com/xz-ding/APPRAISE/pull/24",
+    "package_merge": "a686fe752e229fbfb65019112adf00872dba2d2e",
+    "publication": {
+      "tag": "v1.8.1",
+      "pypi_url": "https://pypi.org/project/appraise/1.8.1/",
+      "workflow": "https://github.com/xz-ding/APPRAISE/actions/runs/48916085157",
+      "sha256": {
+        "appraise-1.8.1-py3-none-any.whl": "cb4e595436032f868811e023d7f68af72363b94946b823ff3c01061ec9eb6e46",
+        "appraise-1.8.1.tar.gz": "14c5c5582a600215da9638d1430aa89755b17a4c0cc9ca26cdd982fde2ec3125"
+      }
+    },
+    "root_notebook": "Colab_APPRAISE.ipynb",
+    "notebook_commit": "b89905d2f001c879e743904b21b05035113d7246",
+    "notebook_blob": "2aaa9144d5331003c0e700b01edfb9d194e324be",
+    "verification": {
+      "local_tests": 90,
+      "live_japanfold": {
+        "example": "two published nanobodies against beta-2 adrenergic receptor",
+        "submission_version": "1.8.0",
+        "predictions_per_order": 1,
+        "orders": 2,
+        "seed": 42,
+        "max_parallel_jobs": 2,
+        "archive_metadata_checks": 4,
+        "billing_receipts": 4,
+        "models": [
+          {
+            "model": "Mol-1",
+            "estimate_usd": 0.0134,
+            "per_job_micro_usd": [
+              18077,
+              17932
+            ],
+            "cap_usd": 0.25,
+            "charged_usd": 0.036009
+          },
+          {
+            "model": "OpenDDE v2",
+            "estimate_usd": 0.034,
+            "per_job_micro_usd": [
+              15331,
+              10702
+            ],
+            "cap_usd": 0.25,
+            "charged_usd": 0.026033
+          }
+        ],
+        "total_usd": 0.062042,
+        "recovered_in_colab": {"version": "1.8.1", "jobs_reused": 4, "measurements": 8, "new_jobs": 0, "first_binder": {"mol1": "Nb80", "opendde-v2": "Nb6B9"}}
+      }
+    }
+  },
+  "current_release": {
+    "version": "1.8.2",
+    "as_of": "2026-12-11",
+    "status": "published_and_verified_in_colab",
+    "package_pr": "https://github.com/xz-ding/APPRAISE/pull/25",
+    "package_merge": "94de93ec6d1715cb515ed1c80205330fd3c8f1af",
+    "publication": {
+      "tag": "v1.8.2",
+      "pypi_url": "https://pypi.org/project/appraise/1.8.2/",
+      "workflow": "https://github.com/xz-ding/APPRAISE/actions/runs/48917614755",
+      "sha256": {
+        "appraise-1.8.2-py3-none-any.whl": "c8a8c973718e8b78c3470bc2ed417eb3f5699a0c1d5f79ca653d645cf4f9d9b4",
+        "appraise-1.8.2.tar.gz": "68595eae1246355bd70be3b30006045f1200ae77df13c1d7926d3d3fc82f010e"
+      }
+    },
+    "root_notebook": "Colab_APPRAISE.ipynb",
+    "notebook_commit": "ce4254c0ff414cf21ff8f675e2428620bc878607",
+    "notebook_blob": "d09d886271f41be3439ca88f52c7f375290280e4",
+    "verification": {
+      "local_tests": 92,
+      "runtime": "Colab CPU",
+      "source": "PyPI",
+      "models": [
+        "Mol-1",
+        "OpenDDE v2"
+      ],
+      "existing_predictions": 4,
+      "new_submissions": 0,
+      "matched_native_confidence_entries": {
+        "chain_ptm": 12,
+        "chain_iptm": 12,
+        "binder_receptor_iptm": 8
+      },
+      "ranking_csv_unchanged": true,
+      "archives_and_receipts_unchanged": true,
+      "additional_japanfold_cost_usd": 0
+    },
+    "cumulative_japanfold_test_spend_usd": 0.281796
+  }
+}
