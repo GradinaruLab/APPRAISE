@@ -75,7 +75,33 @@ For longer runs, choose **Save resumable project in Google Drive** at preview. A
 
 Local ESMFold2 can supply both chain-to-rest and directional pair ipTM. JapanFold's observed ESMFold2 output supplies chain pTM and directional chain-pair ipTM. For JapanFold OpenDDE v2 and Mol-1, APPRAISE maps the provider’s zero-based chain numbers to the verified physical chain order. Where available, APPRAISE also checks the per-chain pTM values in the native summary before using its chain-to-rest ipTM. Resume a saved project in APPRAISE 1.8.2 or newer to refresh these tables without repeating completed predictions. ColabFold's extra-pTM output supplies per-chain pTM and a symmetric interface ipTM. When an engine omits a metric the table shows it as unavailable and the CSV leaves it blank. A structure file with native pLDDT can be scored without a TM sidecar. For external files, place a native confidence dictionary next to the model as `<model stem>.confidence.json`. Matching ColabFold scores files are also recognized. [AlphaFold confidence definitions](https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md) · [ColabFold extra metrics](https://github.com/sokrypton/ColabFold/blob/84c27d9cc500489fd9b97545d2325b9d00f251d5/colabfold/alphafold/extra_ptm.py)
 
+## Local GPU implementations
+
+In APPRAISE 1.9.0, select a **Colab prediction model** and open **Advanced settings and saved projects → GPU implementation**. The preview identifies the implementation before the first prediction.
+
+| Setting | AlphaFold2-multimer v2 | ESMFold2-Fast |
+|---|---|---|
+| Automatic | ColabFold fused kernels | Original JAX |
+| Accelerated | ColabFold fused kernels | Experimental native CUDA, ESM-C 6B |
+| Original JAX | Previous ColabFold settings | Previous ColabFold2 preview |
+
+The paper examples start on Original JAX when you uncheck the saved predictions option. To reproduce a published ranking, use the saved predictions or measurements. New GPU calculations can change structures, confidence and ranks. Resume keeps the implementation in the project manifest. To switch implementations, preview a new project.
+
+- **AlphaFold2** keeps the v2 weights, templates, alignments, recycles and model order. [ColabFold selects fused kernels for the GPU](https://github.com/sokrypton/ColabFold#faster-predictions-with-fused-kernels) and can fall back to XLA. A local JAX cache can save compilation time for repeated shapes. The [standalone CUDA port](https://github.com/sokrypton/colabfold-cuda/blob/7ce5b8da10208c9011771d6c12215987fa8bc6e8/af2/README.md) currently offers Multimer v3. Switching to those weights would change APPRAISE's model.
+- **ESMFold2-Fast** uses the [released 6B Fast checkpoint](https://github.com/sokrypton/colabfold-cuda/blob/7ce5b8da10208c9011771d6c12215987fa8bc6e8/ef2/README.md) with 10 recycles, 15 scheduled sampling steps and one prediction per seed. First use verifies the two pinned source archives, builds `cf-ef2` and downloads about 6.5 GB of weights. Allow several minutes for setup. Linux needs a T4 or newer, a compatible CUDA toolkit with nvcc and cuBLAS, g++ with C++17 support, bash, curl, tar, gzip and libzstd. If setup fails, use Original JAX in a new project.
+
+The preview uses the original JAX timing data. The [upstream speed comparison](https://sokrypton.github.io/colabfold-cuda/) times a single-chain AlphaFold2 forward pass. End-to-end time also includes setup, any alignment and template searches, repeated modeling and scoring. JapanFold controls the software on its own servers. Local settings have no effect on JapanFold jobs or prices.
+
 ## Use the same runner from Python
+
+For local GPU prediction, set `engine="colabfold"` or `engine="esmfold2-fast"` and `acceleration="auto"`, `"fast"` or `"standard"` in `RunConfig`. On the command line use `--acceleration` with the same values. The original `--engine auto` fallback stays on the verified JAX path. Local ColabFold needs [ColabFold 1.6.3](https://github.com/sokrypton/ColabFold/tree/84c27d9cc500489fd9b97545d2325b9d00f251d5) with its AlphaFold dependencies and GPU JAX. Native ESMFold2-Fast needs only `appraise[structures]` and the system tools above. Use a different output directory for each implementation.
+
+```bash
+python -m appraise run --example custom --engine esmfold2-fast --acceleration fast \
+  --candidates-csv binders.csv --receptor-csv receptor.csv --output local-cuda --preview
+```
+
+Remove `--preview` to run. The following Python example uses JapanFold.
 
 Install `appraise[structures]`. Write a binder CSV with `peptide_name,peptide_seq` columns and a one-row receptor CSV with `receptor_name,receptor_seq,scoring_mode` (use `soluble` for sequence-only scoring). Supply your key through the environment or pass `japanfold_api_key` to `run`.
 

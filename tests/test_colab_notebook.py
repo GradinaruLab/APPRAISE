@@ -89,6 +89,60 @@ def test_cpu_hosted_runtime_installs_scoring_without_folding(tmp_path):
     assert not any("sokrypton" in s or "jax" in s or "alphafold3-colabfold" in s for s in args)
 
 
+def test_native_setup_skips_the_python_folding_stack(tmp_path, monkeypatch):
+    monkeypatch.setattr(colab_runtime.shutil, "which", lambda name: name)
+    with (
+        patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as calls,
+        patch("subprocess.check_output", return_value=json.dumps([__version__, True])),
+    ):
+        python = colab_runtime.prepare("esmfold2-fast", tmp_path, acceleration="cuda")
+    args = [str(arg) for call in calls.call_args_list for arg in call.args[0]]
+    assert "cuda" in str(python) and f"appraise[structures]=={__version__}" in args
+    assert not any("jax" in arg or "alphafold3-colabfold" in arg for arg in args)
+
+
+def test_local_gpu_preview_launch_and_resume(monkeypatch, tmp_path, capsys):
+    form = colab_ui.RankingForm()
+    form.receptor.value = "ACDE"
+    form.binders.value = ">Alpha\nMKA\n>Beta\nGGG"
+    form.engine.value = "colabfold"
+    form.preview()
+    assert form.plan["acceleration"] == "fused" and "fused kernels" in capsys.readouterr().out
+    form.engine.value = "esmfold2-fast"
+    form.preview()
+    assert form.plan["acceleration"] is None
+    monkeypatch.setattr(colab_ui, "COLAB_PROJECTS", tmp_path)
+    monkeypatch.setattr(colab_ui, "_results", lambda *args: None)
+    setup = Mock(return_value=sys.executable)
+    run = Mock(return_value={"completed_predictions": 2, "completed_measurements": 4})
+    monkeypatch.setattr(colab_ui, "prepare", setup)
+    monkeypatch.setattr(colab_ui, "run_command", run)
+    form.run()
+    original = run.call_args.args[1]
+    assert original[original.index("--acceleration") + 1] == "standard"
+    form.acceleration.value = "fast"
+    assert form.plan is None and form.launch.disabled
+    form.preview()
+    assert form.plan["acceleration"] == "cuda" and "6.5 GB" in capsys.readouterr().out
+    form.run()
+    accelerated = run.call_args.args[1]
+    assert accelerated[accelerated.index("--acceleration") + 1] == "fast"
+    assert setup.call_args.kwargs["acceleration"] == "cuda"
+    folder = Path(accelerated[accelerated.index("--output") + 1])
+    assert str(folder) != original[original.index("--output") + 1]
+    folder.mkdir(exist_ok=True)
+    settings = {"engine": "esmfold2-fast", "protocol": {"acceleration": "cuda"}, "sequences": {"Alpha": "MKA"}}
+    (folder / "run_manifest.json").write_text(json.dumps({"settings": settings}))
+    form.acceleration.value = "standard"
+    form.provider.value = "japanfold"
+    assert form.acceleration.layout.display == "none"
+    form.saved.value = str(folder)
+    form.preview()
+    form.run()
+    assert run.call_args.args[1] == ["resume", "--run-dir", str(folder)]
+    assert setup.call_args.kwargs == {"acceleration": "cuda"}
+
+
 def test_form_uses_shared_worker_and_resumes_real_run(tmp_path):
     root = tmp_path / "reference"
     first = colab_ui.run_command(
