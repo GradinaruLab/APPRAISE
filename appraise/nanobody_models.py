@@ -149,7 +149,8 @@ def _ported_files(cache):
     return entry
 
 
-def predict(engine, job, names, index, base_seed, work, log, *, sequences=None, acceleration=None):
+def predict(engine, job, names, index, base_seed, work, log, *, sequences=None, acceleration=None,
+            alignment_cache=None):
     """Produce exactly one identifiable structure for an ordered competition."""
     if sequences is None:
         spec = panel()
@@ -176,7 +177,25 @@ def predict(engine, job, names, index, base_seed, work, log, *, sequences=None, 
                 cache = Path.home() / ".cache" / "appraise" / "colabfold-jax"
                 cache.mkdir(parents=True, mode=0o700, exist_ok=True)
                 env["JAX_COMPILATION_CACHE_DIR"] = str(cache)
+            # ColabFold's --msa-only writes the MSA and template features it
+            # consumes on a subsequent run. Only pass bytes between our own
+            # subprocesses for this ordered input. Never load a project pickle.
+            preparation = None
+            if alignment_cache is not None:
+                features = out / f"{job}.pickle"
+                key = (job, tuple(seqs))
+                if key not in alignment_cache:
+                    preparation = _checked_command(command + ["--msa-only"], log, env)
+                    if not features.is_file() or not features.stat().st_size:
+                        raise ValueError("ColabFold did not produce alignment and template features. Check run.log.")
+                    alignment_cache[key] = features.read_bytes()
+                else:
+                    out.mkdir(exist_ok=True)
+                    features.write_bytes(alignment_cache[key])
             usage = _checked_command(command, log, env)
+            if alignment_cache is not None:
+                usage["alignment_reused"] = preparation is None
+                usage["alignment_seconds"] = preparation["elapsed_seconds"] if preparation else 0
         else:
             usage = _checked_command(command, log)
         products = list(out.glob(f"*_unrelaxed_rank_*_model_{index+1}_seed_*.pdb"))

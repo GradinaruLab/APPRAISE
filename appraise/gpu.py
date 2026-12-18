@@ -45,8 +45,20 @@ def implementation(engine, mode):
     return None
 
 
+def _ef2_build_script(source):
+    # The pinned build.sh always compiles two standalone input tools, even for
+    # "build.sh ef2". On a two-core T4 VM these compete with nvcc for minutes.
+    # Keep the linked standalone.o and the upstream GPU compiler/linker flags.
+    start = source.index('\nfbin="$here/cpp/featurise/featurise"')
+    link = source.index('\nsobj="$here/cpp/featurise/standalone.o"', start)
+    tools = source.index("\nfor name in af3-featurise ", link)
+    ports = source.index("\n# (no GPU: the featurisers still build", tools)
+    script = source[:start] + source[link:tools] + source[ports:]
+    # Avoid colliding with other users' builds via the upstream shared /tmp log.
+    return script.replace("/tmp/localfold-cuda-build", '"$here"/build')
+
+
 def _build(cache, env, log):
-    # A shared /tmp log in the upstream script would collide with other users' builds.
     with tempfile.TemporaryDirectory(dir=cache) as tmp:
         root = Path(tmp)
         for repo, revision, digest, subdir in _SOURCES:
@@ -60,7 +72,7 @@ def _build(cache, env, log):
             subprocess.run(["tar", "-xzf", str(archive), "--strip-components=1", "-C", str(root / subdir)],
                            check=True, env=env, stdout=log, stderr=subprocess.STDOUT)
         script = root / "build.sh"
-        script.write_text(script.read_text().replace("/tmp/localfold-cuda-build", '"$here"/build'))
+        script.write_text(_ef2_build_script(script.read_text()))
         subprocess.run(["bash", "build.sh", "ef2"], cwd=root, env=env, stdout=log,
                        stderr=subprocess.STDOUT, check=True)
         (root / "cf-ef2").replace(cache / "cf-ef2")
@@ -83,6 +95,8 @@ def _binary(capability, env, log):
                                  "Install them or choose standard acceleration in a new project.")
             with log.open("a") as stream:
                 try:
+                    print("Building ESMFold2-Fast for this GPU. First use can take several minutes.",
+                          file=sys.stderr, flush=True)
                     _build(cache, env, stream)
                 except subprocess.CalledProcessError as exc:
                     raise RuntimeError("Native ESMFold2 setup failed. See run.log or select standard "

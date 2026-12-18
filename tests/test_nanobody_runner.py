@@ -295,6 +295,35 @@ def test_backend_requests_one_identifiable_sample_on_resume(tmp_path, monkeypatc
     assert model.is_file() and read(conf)["iptm"] == 0.5 and usage["elapsed_seconds"] == 1
 
 
+def test_colabfold_reuses_only_matching_alignment_and_template_features(monkeypatch, tmp_path):
+    monkeypatch.setenv("JAX_COMPILATION_CACHE_DIR", "custom-cache")
+    monkeypatch.setattr(nanobody_models.metadata, "version", lambda name: "1.6.3")
+    preparations = []
+    def checked(cmd, log, env):
+        assert env["JAX_COMPILATION_CACHE_DIR"] == "custom-cache"
+        fasta, out = Path(cmd[3]), Path(cmd[4])
+        out.mkdir(exist_ok=True)
+        generated = out / "test.pickle"
+        if "--msa-only" in cmd:
+            assert "--templates" in cmd
+            preparations.append(fasta.read_bytes())
+            generated.write_bytes(preparations[-1])
+        else:
+            assert generated.read_bytes() == fasta.read_bytes()
+            index = cmd[cmd.index("--model-order") + 1]
+            (out / f"test_unrelaxed_rank_001_multimer_v2_model_{index}_seed_042.pdb").write_text("fixture")
+            (out / "test_scores_rank_001.json").write_text('{"iptm":0.6}')
+        return {"elapsed_seconds": 1}
+    monkeypatch.setattr(nanobody_models, "_checked_command", checked)
+    cache = {}
+    for i, seqs in enumerate([["AA", "CC"], ["AA", "CC"], ["CC", "AA"]]):
+        _, _, usage = nanobody_models.predict("colabfold", "test", [], i, 42, tmp_path / str(i),
+                                              tmp_path / "log", sequences=seqs, acceleration="fused",
+                                              alignment_cache=cache)
+        assert usage["alignment_reused"] == (i == 1)
+    assert len(preparations) == 2
+
+
 def test_implementation_identity_and_legacy_resume(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "runtime", lambda: {"gpu": None, "packages": {}})
     def protocol(engine, mode):

@@ -261,7 +261,7 @@ def _worker(args, log):
 
 
 def _prepare_structure(folder, scratch, job, names, index, settings, record, log, *,
-                       source_root=None, competition_args=(), hosted=None):
+                       source_root=None, competition_args=(), hosted=None, alignment_cache=None):
     engine = settings["engine"]
     source = record["identity"].get("source")
     sequence_list = [*(settings["sequences"][name] for name in names), settings["receptor"]["sequence"]]
@@ -326,6 +326,8 @@ def _prepare_structure(folder, scratch, job, names, index, settings, record, log
         model_args = {"sequences": sequence_list} if settings["example"] == "custom" else {}
         if acceleration:
             model_args["acceleration"] = acceleration
+        if alignment_cache is not None:
+            model_args["alignment_cache"] = alignment_cache
         model, scores, usage = predict(engine, job, names, index, settings["seed"], scratch, log, **model_args)
         record["resources"] = usage
         data = model.read_bytes()
@@ -462,6 +464,9 @@ def _execute(root, settings, manifest, result, report_progress, japanfold_api_ke
         quant_revision = manifest["quantification_revision"]
         for job, names in jobs.items():
             job_completed = 0
+            # At most one order's features are held in memory, never persisted.
+            alignment_cache = ({} if settings["protocol"].get("acceleration") == "fused"
+                               and settings["predictions_per_input"] > 1 else None)
             for i in range(settings["predictions_per_input"]):
                 key = f"{job}/{i + 1}"
                 hosted = None if hosted_outputs is None else hosted_outputs.get(key)
@@ -499,7 +504,8 @@ def _execute(root, settings, manifest, result, report_progress, japanfold_api_ke
                                             "scoring_mode": settings["receptor"].get("scoring_mode", "membrane")})
                         competition_args = ["--competition", competition]
                     structure = _prepare_structure(folder, Path(scratch), job, names, i, settings, sample, log,
-                                                   source_root=source_root, competition_args=competition_args, hosted=hosted)
+                                                   source_root=source_root, competition_args=competition_args,
+                                                   hosted=hosted, alignment_cache=alignment_cache)
                     if hosted and settings["protocol"]["model"] in japanfold.MSA_MODELS:
                         # Rebuild the report sidecar from the original verified artifacts
                         # on resume too. Never change JapanFold's archived files or receipts.
