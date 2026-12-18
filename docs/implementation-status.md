@@ -1,5 +1,28 @@
 # APPRAISE release and validation record
 
+## Local GPU acceleration in APPRAISE 1.9.0
+
+On December 18, 2026, the [GPU candidate](https://github.com/xz-ding/APPRAISE/pull/27) was tested on a free Colab Tesla T4 with Python 3.13.18, CUDA 13.0 and the public three-chain, 554-residue β₂AR example. No JapanFold jobs were submitted.
+
+### AlphaFold2-multimer v2
+
+ColabFold 1.6.3 ran model 1 at seed 42, with templates and three recycles. The original JAX control used the same alignment and template inputs as the fused run. The two ColabFold configuration files differed only in `use_fast_kernels`. The first-order model times below come from ColabFold’s own timer. The public alignment service, template retrieval and APPRAISE analysis add time outside this measurement.
+
+| Implementation | Model time | Mean pLDDT | pTM | ipTM |
+|---|---:|---:|---:|---:|
+| Original JAX | 260.7 s | 87.4 | 0.701 | 0.566 |
+| Fused kernels | 130.9 s | 87.7 | 0.703 | 0.573 |
+
+This single matched model ran 1.99× faster. The [standalone CUDA case study](https://sokrypton.github.io/colabfold-cuda/) uses a different, single-chain AlphaFold2 workload. APPRAISE keeps Multimer v2 and enables [ColabFold’s fused kernels](https://github.com/sokrypton/ColabFold#faster-predictions-with-fused-kernels).
+
+### Native ESMFold2-Fast
+
+The [pinned CUDA port](https://github.com/sokrypton/colabfold-cuda/blob/7ce5b8da10208c9011771d6c12215987fa8bc6e8/ef2/README.md) ran the released 6B Fast checkpoint. The int8 Fast weights and language-model adapter have matching file digests in both upstream revisions. Independent sampling implementations can give different structures even at the same seed.
+
+The first check used one prediction per order at seed 42. Both structures passed verification with chains A, B and C. All six chain rows had pLDDT, pTM and ipTM. APPRAISE generated the four measurements, ranking, coverage, matrix and confidence tables automatically. The first prediction took 263.4 s including weight downloads and the reverse order took 56.2 s with the weights cached. Peak observed GPU memory was 10,247 MiB. The initial build took 787 s. Skipping two unused input tools reduced the observed build to 532 s. These were separate builds on the same VM with other work in progress.
+
+For fresh jobs, [choose a local GPU implementation](binder-ranking.md#local-gpu-implementations). Use the archived measurements to reproduce the paper's ranking.
+
 ## JapanFold chain confidence in APPRAISE 1.8.2
 
 APPRAISE now maps JapanFold’s numeric chain indices to the verified physical chain order for OpenDDE v2 and Mol-1. It checks that the native summary and normalized per-chain pTM agree before using the native chain-to-rest ipTM. To fill missing values in a previous result, resume the same project.

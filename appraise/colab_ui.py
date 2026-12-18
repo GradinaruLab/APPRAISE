@@ -23,6 +23,10 @@ from .runner import DEFAULT_STARTING_SEED, RunConfig, preflight
 COLAB_PROJECTS = Path("/content/APPRAISE")
 FOLDING_PROVIDERS = (("JapanFold (paid)", "japanfold"), ("Colab GPU", "colab"))
 COLAB_MODELS = {"colabfold": "AlphaFold2-multimer v2", "esmfold2-fast": "ESMFold2-Fast"}
+GPU_IMPLEMENTATIONS = {
+    "colabfold": [("Fused kernels · automatic GPU selection", "auto"), ("Original JAX", "standard")],
+    "esmfold2-fast": [("Original JAX", "standard"), ("Native CUDA · experimental", "fast")],
+}
 DIMENSION_OPTIONS = (
     ("Automatic · HullRad from competition models", "hullrad"),
     ("Upload a receptor-only model · HullRad (paper method)", "monomer"),
@@ -320,12 +324,7 @@ class RankingForm:
             options=[("Choose a prediction model", ""), *((label, key) for key, label in COLAB_MODELS.items())],
             description="Colab prediction model",
         )
-        self.acceleration = choice(
-            options=[("Automatic · fused AlphaFold2, original ESMFold2", "auto"),
-                     ("Accelerated · experimental CUDA for ESMFold2", "fast"),
-                     ("Original JAX", "standard")],
-            description="GPU implementation",
-        )
+        self.acceleration = choice(options=GPU_IMPLEMENTATIONS["colabfold"], description="GPU implementation")
         self.checkpoint = choice(
             options=[("Choose a prediction model", ""), *((label, key) for key, label in MODEL_NAMES.items())],
             description="JapanFold prediction model",
@@ -480,10 +479,16 @@ class RankingForm:
         ]
         self.anchor.observe(self._anchor_changed, names="value")
         self.scoring.observe(self._scoring_changed, names="value")
+        self.engine.observe(self._engine_changed, names="value")
         for widget in controls:
             widget.observe(self.invalidate, names="value")
         self.example.observe(self._load_example, names="value")
         self.invalidate()
+
+    def _engine_changed(self, change):
+        options = GPU_IMPLEMENTATIONS.get(change["new"], GPU_IMPLEMENTATIONS["colabfold"])
+        self.acceleration.options = options
+        self.acceleration.value = options[0][1]
 
     def _anchor_changed(self, change):
         if self._loading_example:
@@ -767,11 +772,13 @@ class RankingForm:
                     raise ValueError(
                         "Choose an existing structure folder, enter its folding method and confirm model pLDDT."
                     )
+                acceleration = gpu.implementation(engine, self.acceleration.value) if engine in COLAB_MODELS else None
                 plan = estimates(
                     binders,
                     receptor["receptor_seq"],
                     self.repeats.value,
                     backend=local,
+                    acceleration=acceleration,
                     parallel=self.parallel.value,
                     cap=self.cap.value if engine == "japanfold" else "0",
                     hosted_model=self.checkpoint.value,
@@ -804,17 +811,17 @@ class RankingForm:
                 elif geometry["rminor_angstrom"] is not None:
                     print(_dimensions_text(geometry))
                 can_launch = True
-                acceleration = None
                 if engine != "structures":
                     print(f"Starting seed {self.seed.value}.")
                 if engine in COLAB_MODELS:
-                    acceleration = gpu.implementation(engine, self.acceleration.value)
                     print(f"GPU implementation · {gpu.LABELS[acceleration]}")
                     if acceleration:
-                        print("Estimates use original JAX runs. Accelerated predictions and rankings can differ.")
+                        print("Accelerated predictions and rankings can differ from Original JAX.")
                     if acceleration == "cuda":
                         print("First use builds the CUDA program and downloads about 6.5 GB of weights. "
-                              "Allow extra setup time. Choose Original JAX if the CUDA toolkit is unavailable.")
+                              "The estimate includes setup. Choose Original JAX if the CUDA toolkit is unavailable.")
+                    elif acceleration == "fused":
+                        print("Estimates use original JAX timings. Alignment and template search times vary.")
                     print(f"Paid Colab estimates · {COLAB_MODELS[engine]} · Google bills compute units")
                     display(
                         pd.DataFrame(

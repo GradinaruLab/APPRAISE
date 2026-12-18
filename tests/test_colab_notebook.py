@@ -106,9 +106,11 @@ def test_local_gpu_preview_launch_and_resume(monkeypatch, tmp_path, capsys):
     form.receptor.value = "ACDE"
     form.binders.value = ">Alpha\nMKA\n>Beta\nGGG"
     form.engine.value = "colabfold"
+    assert form.acceleration.options == tuple(colab_ui.GPU_IMPLEMENTATIONS["colabfold"])
     form.preview()
     assert form.plan["acceleration"] == "fused" and "fused kernels" in capsys.readouterr().out
     form.engine.value = "esmfold2-fast"
+    assert form.acceleration.options == tuple(colab_ui.GPU_IMPLEMENTATIONS["esmfold2-fast"])
     form.preview()
     assert form.plan["acceleration"] is None
     monkeypatch.setattr(colab_ui, "COLAB_PROJECTS", tmp_path)
@@ -121,6 +123,10 @@ def test_local_gpu_preview_launch_and_resume(monkeypatch, tmp_path, capsys):
     original = run.call_args.args[1]
     assert original[original.index("--acceleration") + 1] == "standard"
     form.acceleration.value = "fast"
+    form.example.value = "b2ar-saved"
+    assert form.acceleration.value == "standard" and form.acceleration.layout.display == "none"
+    form.example.value = ""
+    assert form.acceleration.value == "fast" and form.engine.value == "esmfold2-fast"
     assert form.plan is None and form.launch.disabled
     form.preview()
     assert form.plan["acceleration"] == "cuda" and "6.5 GB" in capsys.readouterr().out
@@ -141,6 +147,17 @@ def test_local_gpu_preview_launch_and_resume(monkeypatch, tmp_path, capsys):
     form.run()
     assert run.call_args.args[1] == ["resume", "--run-dir", str(folder)]
     assert setup.call_args.kwargs == {"acceleration": "cuda"}
+
+
+def test_only_native_local_estimates_use_the_cuda_timing():
+    args = dict(binders={"alpha": "AC", "beta": "EK"}, receptor="A" * 550, repeats=5,
+                backend="esmfold2-fast", parallel=1, cap="0", quote_hosted=False)
+    original = colab_ui.estimates(**args)
+    native = colab_ui.estimates(**args, acceleration="cuda")
+    assert native["predictions"] == original["predictions"] == 10
+    assert 10 / 60 < native["local_hours"][0] < original["local_hours"][0]
+    assert native["gpus"][0]["compute_units"][1] < original["gpus"][0]["compute_units"][1]
+    assert native["hosted_quote"] is original["hosted_quote"] is None
 
 
 def test_form_uses_shared_worker_and_resumes_real_run(tmp_path):

@@ -79,11 +79,10 @@ Local ESMFold2 can supply both chain-to-rest and directional pair ipTM. JapanFol
 
 In APPRAISE 1.9.0, select a **Colab prediction model** and open **Advanced settings and saved projects → GPU implementation**. The preview identifies the implementation before the first prediction.
 
-| Setting | AlphaFold2-multimer v2 | ESMFold2-Fast |
+| Colab prediction model | Default for your own sequences | Other GPU implementation |
 |---|---|---|
-| Automatic | ColabFold fused kernels | Original JAX |
-| Accelerated | ColabFold fused kernels | Experimental native CUDA, ESM-C 6B |
-| Original JAX | Previous ColabFold settings | Previous ColabFold2 preview |
+| AlphaFold2-multimer v2 | Fused kernels | Original JAX |
+| ESMFold2-Fast | Original JAX | Native CUDA · experimental, ESM-C 6B |
 
 The paper examples start on Original JAX when you uncheck the saved predictions option. To reproduce a published ranking, use the saved predictions or measurements. New GPU calculations can change structures, confidence and ranks. Resume keeps the implementation in the project manifest. To switch implementations, preview a new project.
 
@@ -92,9 +91,13 @@ The paper examples start on Original JAX when you uncheck the saved predictions 
 
 For repeated accelerated AlphaFold2 predictions, APPRAISE asks ColabFold for alignments and templates once per chain order. Each model still produces its own structure and confidence file. APPRAISE discards the input features when the order finishes. After a restart it prepares them again only for orders with missing predictions.
 
-The preview uses the original JAX timing data. The [upstream speed comparison](https://sokrypton.github.io/colabfold-cuda/) includes a single-chain AlphaFold2 forward pass. End-to-end time also includes setup, any alignment and template searches, repeated modeling and scoring. JapanFold controls the software on its own servers. Local settings have no effect on JapanFold jobs or prices.
+The preview uses the original JAX timing data for AlphaFold2. For native ESMFold2-Fast it budgets about 1.1 minutes per 554-residue prediction plus a one-time allowance of 10–30 minutes for setup and downloads. These are estimates. The [upstream speed comparison](https://sokrypton.github.io/colabfold-cuda/) includes a single-chain AlphaFold2 forward pass. End-to-end time also includes setup, any alignment and template searches, repeated modeling and scoring. JapanFold controls the software on its own servers. Local settings have no effect on JapanFold jobs or prices.
+
+The native CUDA summary reports symmetric chain-pair ipTM. Each per-chain ipTM describes that chain against the rest of the complex. [Measured timings and validation](implementation-status.md#local-gpu-acceleration-in-appraise-190)
 
 ## Use the same runner from Python
+
+Install `appraise[structures]`. Write a binder CSV with `peptide_name,peptide_seq` columns and a one-row receptor CSV with `receptor_name,receptor_seq,scoring_mode` (use `soluble` for sequence-only scoring).
 
 For local GPU prediction, set `engine="colabfold"` or `engine="esmfold2-fast"` and `acceleration="auto"`, `"fast"` or `"standard"` in `RunConfig`. On the command line use `--acceleration` with the same values. The original `--engine auto` fallback stays on the verified JAX path. Local ColabFold needs [ColabFold 1.6.3](https://github.com/sokrypton/ColabFold/tree/84c27d9cc500489fd9b97545d2325b9d00f251d5) with its AlphaFold dependencies and GPU JAX. Native ESMFold2-Fast needs only `appraise[structures]` and the system tools above. Use a different output directory for each implementation.
 
@@ -103,9 +106,7 @@ python -m appraise run --example custom --engine esmfold2-fast --acceleration fa
   --candidates-csv binders.csv --receptor-csv receptor.csv --output local-cuda --preview
 ```
 
-Remove `--preview` to run. The following Python example uses JapanFold.
-
-Install `appraise[structures]`. Write a binder CSV with `peptide_name,peptide_seq` columns and a one-row receptor CSV with `receptor_name,receptor_seq,scoring_mode` (use `soluble` for sequence-only scoring). Supply your key through the environment or pass `japanfold_api_key` to `run`.
+Remove `--preview` to run. The following Python example uses JapanFold. Supply your key through the environment or pass `japanfold_api_key` to `run`.
 
 ```python
 from appraise.runner import RunConfig, preflight, run
