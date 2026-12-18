@@ -9,6 +9,7 @@ import tempfile
 from html import escape
 from pathlib import Path
 
+from . import gpu
 from .colab_runtime import prepare
 from .competition_inputs import receptor as read_receptor
 from .compute_preview import duration, estimates
@@ -319,6 +320,12 @@ class RankingForm:
             options=[("Choose a prediction model", ""), *((label, key) for key, label in COLAB_MODELS.items())],
             description="Colab prediction model",
         )
+        self.acceleration = choice(
+            options=[("Automatic · fused AlphaFold2, original ESMFold2", "auto"),
+                     ("Accelerated · experimental CUDA for ESMFold2", "fast"),
+                     ("Original JAX", "standard")],
+            description="GPU implementation",
+        )
         self.checkpoint = choice(
             options=[("Choose a prediction model", ""), *((label, key) for key, label in MODEL_NAMES.items())],
             description="JapanFold prediction model",
@@ -435,6 +442,7 @@ class RankingForm:
                 self.geometry,
                 self.repeats,
                 self.seed,
+                self.acceleration,
                 self.imported,
                 self.import_fields,
                 self.saved,
@@ -459,6 +467,7 @@ class RankingForm:
             self.axial,
             self.radius,
             self.engine,
+            self.acceleration,
             self.checkpoint,
             self.repeats,
             self.seed,
@@ -497,7 +506,7 @@ class RankingForm:
     def _load_example(self, change):
         fields = ("receptor", "binders", "scoring", "anchor", "anchor_residue", "dimension_mode",
                   "dmax", "axial", "radius", "multichain",
-                  "repeats", "seed", "engine", "checkpoint", "saved", "imported", "provider")
+                  "repeats", "seed", "engine", "acceleration", "checkpoint", "saved", "imported", "provider")
         self._loading_example = True
         try:
             if not change["old"]:
@@ -525,6 +534,7 @@ class RankingForm:
             self.repeats.value = settings["predictions_per_input"]
             self.seed.value = DEFAULT_STARTING_SEED
             self.provider.value, self.engine.value, self.checkpoint.value = "colab", "colabfold", ""
+            self.acceleration.value = "standard"
             self.reuse.value = True
             self.example_info.value = (
                 "The paper used <b>V100 (16 GB)</b> or <b>A100 (40 GB)</b> GPUs for AlphaFold-Multimer v2. "
@@ -557,6 +567,7 @@ class RankingForm:
         show(self.binder_file, not self._published and not resume)
         show(self.provider, fresh)
         show(self.engine, local)
+        show(self.acceleration, local and self.engine.value in COLAB_MODELS)
         show(self.checkpoint, hosted)
         show(self.hosted, hosted or (resume and self._resume_engine == "japanfold"))
         show(self.gpu_help, local)
@@ -683,12 +694,15 @@ class RankingForm:
                     self.plan = dict(
                         resume=path,
                         engine=manifest["settings"]["engine"],
+                        acceleration=manifest["settings"].get("protocol", {}).get("acceleration"),
                         binders=manifest["settings"]["sequences"],
                     )
                     self._resume_engine = self.plan["engine"]
                     print(
                         f"Resume {path.name} · {len(self.plan['binders'])} binders · {self.plan['engine']}."
                     )
+                    if self.plan["engine"] in COLAB_MODELS:
+                        print(f"GPU implementation · {gpu.LABELS[self.plan['acceleration']]}")
                     if self.plan["engine"] == "japanfold":
                         self.hosted.layout.display = ""
                         print(
@@ -790,9 +804,17 @@ class RankingForm:
                 elif geometry["rminor_angstrom"] is not None:
                     print(_dimensions_text(geometry))
                 can_launch = True
+                acceleration = None
                 if engine != "structures":
                     print(f"Starting seed {self.seed.value}.")
                 if engine in COLAB_MODELS:
+                    acceleration = gpu.implementation(engine, self.acceleration.value)
+                    print(f"GPU implementation · {gpu.LABELS[acceleration]}")
+                    if acceleration:
+                        print("Estimates use original JAX runs. Accelerated predictions and rankings can differ.")
+                    if acceleration == "cuda":
+                        print("First use builds the CUDA program and downloads about 6.5 GB of weights. "
+                              "Allow extra setup time. Choose Original JAX if the CUDA toolkit is unavailable.")
                     print(f"Paid Colab estimates · {COLAB_MODELS[engine]} · Google bills compute units")
                     display(
                         pd.DataFrame(
@@ -842,7 +864,8 @@ class RankingForm:
                     print(
                         "This run may outlast a session. We recommend saving a resumable project in Google Drive."
                     )
-                self.plan = dict(receptor=receptor, binders=binders, engine=engine, example=example)
+                self.plan = dict(receptor=receptor, binders=binders, engine=engine, example=example,
+                                 acceleration=acceleration)
                 self.launch.disabled = not can_launch
             except (OSError, ValueError, KeyError, RuntimeError) as exc:
                 print(str(exc))
@@ -856,6 +879,7 @@ class RankingForm:
         self.status.value = ""
         try:
             engine = plan["engine"]
+            acceleration = plan.get("acceleration")
             key = _key() if engine == "japanfold" else None
             if "resume" in plan:
                 folder = plan["resume"]
@@ -883,6 +907,8 @@ class RankingForm:
                 ]
                 if example != "custom":
                     signature.append(example)
+                if acceleration:
+                    signature.append(acceleration)
                 digest = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()[:16]
                 project = base / f"{receptor['receptor_name']}-{digest}"
                 project.mkdir(parents=True, exist_ok=True)
@@ -916,6 +942,8 @@ class RankingForm:
                             args += ["--structure-chains", self.chain_order.value.strip()]
                     elif not archived:
                         args += ["--engine", engine, "--seed", str(self.seed.value)]
+                        if engine in COLAB_MODELS:
+                            args += ["--acceleration", "fast" if acceleration else "standard"]
                         if engine == "japanfold":
                             args += ["--japanfold-model", self.checkpoint.value]
             if engine == "japanfold":
@@ -928,7 +956,8 @@ class RankingForm:
             self.status.value = (
                 f"Preparing the scoring environment. Project <code>{escape(str(folder))}</code>"
             )
-            python = prepare(engine, COLAB_PROJECTS / "setup")
+            setup = {"acceleration": acceleration} if acceleration else {}
+            python = prepare(engine, COLAB_PROJECTS / "setup", **setup)
             result = run_command(python, args, key, lambda msg: setattr(self.status, "value", escape(msg)))
             models = result["completed_predictions"]
             measurements = result["completed_measurements"]
