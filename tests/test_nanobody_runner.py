@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from appraise import nanobody_models, runner
+from appraise import gpu, nanobody_models, runner
+from appraise.competition_results import native_confidence
 from appraise.nanobody import comparison, evaluate, panel, reference_measurements, resource
 from appraise.utilities import plot_heatmap, rank_tournament_results
 
@@ -253,8 +254,10 @@ def test_csv_exact_panel_and_freeze_sample_counts(tmp_path):
         runner.preflight(cfg)
 
 
-@pytest.mark.parametrize("engine", ["colabfold", "esmfold2-fast"])
-def test_backend_requests_one_identifiable_sample_on_resume(tmp_path, monkeypatch, engine):
+@pytest.mark.parametrize("engine,acceleration", [("colabfold", None), ("colabfold", "fused"), ("esmfold2-fast", None)])
+def test_backend_requests_one_identifiable_sample_on_resume(tmp_path, monkeypatch, engine, acceleration):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("JAX_COMPILATION_CACHE_DIR", raising=False)
     monkeypatch.setattr(nanobody_models.metadata, "version", lambda name: "1.6.3" if name == "colabfold" else "3.1.20")
     monkeypatch.setattr(nanobody_models, "runtime", lambda: {"gpu": {"compute_cap": "7.5"}})
     monkeypatch.setattr(nanobody_models, "_ported_files", lambda path: tmp_path / "entry.py")
@@ -262,6 +265,13 @@ def test_backend_requests_one_identifiable_sample_on_resume(tmp_path, monkeypatc
     work = tmp_path / "work"
     def fake_command(cmd, log, env=None):
         if engine == "colabfold":
+            assert cmd[cmd.index("--model-type") + 1] == "alphafold2_multimer_v2"
+            assert "--templates" in cmd and cmd[cmd.index("--num-recycle") + 1] == "3"
+            assert "--calc-extra-ptm" in cmd and cmd[cmd.index("--msa-mode") + 1] == "mmseqs2_uniref_env"
+            assert ("--use-fast-kernels" in cmd) == (acceleration == "fused")
+            if acceleration:
+                assert cmd[cmd.index("--kernel-backend") + 1] == "auto"
+                assert Path(env["JAX_COMPILATION_CACHE_DIR"]).is_dir()
             assert cmd[cmd.index("--model-order") + 1] == "4"
             assert cmd[cmd.index("--random-seed") + 1] == "17"
             assert cmd[cmd.index("--num-models") + 1] == cmd[cmd.index("--num-seeds") + 1] == "1"
@@ -280,8 +290,92 @@ def test_backend_requests_one_identifiable_sample_on_resume(tmp_path, monkeypatc
         (folder / conf).write_text(json.dumps({"iptm": 0.5}))
         return {"elapsed_seconds": 1}
     monkeypatch.setattr(nanobody_models, "_checked_command", fake_command)
-    model, conf, usage = nanobody_models.predict(engine, job, ["Nb80", "Nb80"], 3, 17, work, tmp_path / "log")
+    model, conf, usage = nanobody_models.predict(engine, job, ["Nb80", "Nb80"], 3, 17, work, tmp_path / "log",
+                                                acceleration=acceleration)
     assert model.is_file() and read(conf)["iptm"] == 0.5 and usage["elapsed_seconds"] == 1
+
+
+def test_implementation_identity_and_legacy_resume(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "runtime", lambda: {"gpu": None, "packages": {}})
+    def protocol(engine, mode):
+        return runner.preflight(runner.RunConfig(engine=engine, acceleration=mode))["settings"]["protocol"]
+    assert protocol("colabfold", "auto") == dict(nanobody_models.PROTOCOLS["colabfold"],
+                                                acceleration="fused", kernel_backend="auto")
+    assert protocol("esmfold2-fast", "auto") == nanobody_models.PROTOCOLS["esmfold2-fast"]
+    assert protocol("esmfold2-fast", "fast") == gpu.CUDA_PROTOCOL
+    with pytest.raises(ValueError, match="explicitly"):
+        protocol("japanfold", "fast")
+    with pytest.raises(ValueError, match="acceleration"):
+        protocol("colabfold", "unknown")
+    assert not list(tmp_path.iterdir())  # Preview is offline.
+    pytest.importorskip("pymol")
+    root = tmp_path / "legacy"
+    old = runner.run(runner.RunConfig(engine="colabfold", acceleration="standard", output_dir=root))
+    assert old["failure_code"] == "gpu_unavailable"
+    path = root / "run_manifest.json"
+    manifest = read(path)
+    del manifest["config"]["acceleration"]
+    path.write_text(json.dumps(manifest))
+    assert runner.resume(root)["run_id"] == old["run_id"]
+    assert read(path)["settings"]["protocol"] == nanobody_models.PROTOCOLS["colabfold"]
+    changed = runner.run(runner.RunConfig(engine="colabfold", output_dir=root))
+    assert changed["failure_code"] == "config_mismatch"
+
+
+def test_native_esmfold2_contract_and_confidence(tmp_path, monkeypatch):
+    monkeypatch.setenv("JAPANFOLD_API_KEY", "private")
+    monkeypatch.setattr(nanobody_models, "runtime", lambda: {"gpu": {"compute_cap": "7.5"}})
+    monkeypatch.setattr(gpu, "_binary", lambda *a: tmp_path / "bin/cf-ef2")
+    work = tmp_path / "work"
+    expected = ["AA", "C", "AA", "GG"]
+    labels = list("ABCD")
+    def execute(command, log, env):
+        assert "JAPANFOLD_API_KEY" not in env
+        assert {"--model=ef2-fast", "--seed=45", "--passes=11", "--steps=15", "--no-fp8"} <= set(command)
+        job = read(work / "input.json")
+        assert job["modelSeeds"] == [45]
+        assert [s["protein"] for s in job["sequences"]] == [
+            {"id": k, "sequence": v} for k, v in zip(labels, expected)]
+        (work / "fold.cif").write_text("fixture")
+        (work / "fold_confidences.json").write_text(json.dumps({"token_chain_ids": list("AABCCDD")}))
+        data = {"ptm": .7, "iptm": .6, "chain_ptm": [.8, .7, .6, .5], "chain_iptm": [.2, .3, .4, .5],
+                "chain_pair_iptm": [[None if i == j else .1 for i in labels] for j in labels]}
+        (work / "fold_summary_confidences.json").write_text(json.dumps(data))
+        return {"elapsed_seconds": 1}
+    monkeypatch.setattr(nanobody_models, "_checked_command", execute)
+    model, conf, usage = nanobody_models.predict(
+        "esmfold2-fast", "fixture", ["a", "b"], 3, 42, work, tmp_path / "log",
+        sequences=["AA:C", "AA", "GG"], acceleration="cuda")
+    assert model.name == "fold.cif" and usage["elapsed_seconds"] == 1
+    ptm, iptm, pairs = native_confidence(read(conf), labels)
+    assert (ptm["B"], iptm["C"], pairs["B", "D"]) == (.7, .4, .1)
+    valid = read(conf)
+    for key, invalid in [("ptm", True), ("iptm", 1.1), ("chain_ptm", []), ("chain_pair_iptm", [[]])]:
+        conf.write_text(json.dumps(dict(valid, **{key: invalid})))
+        with pytest.raises(ValueError, match="confidence"):
+            gpu._confidence(work, labels, expected)
+    (work / "fold_confidences.json").write_text(json.dumps({"token_chain_ids": list("BAACCDD")}))
+    with pytest.raises(ValueError, match="chain order"):
+        gpu._confidence(work, labels, expected)
+
+
+def test_cuda_setup_checks_hardware_and_archive_before_build(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    log = tmp_path / "run.log"
+    with pytest.raises(ValueError, match="T4"):
+        gpu._binary("7.0", {}, log)
+    monkeypatch.setattr(gpu.shutil, "which", lambda cmd: None if cmd == "nvcc" else cmd)
+    with pytest.raises(ValueError, match="nvcc"):
+        gpu._binary("7.5", {}, log)
+    monkeypatch.setattr(gpu.shutil, "which", lambda cmd: cmd)
+    def corrupt(command, **kw):
+        assert command[0] == "curl"
+        Path(command[command.index("-o") + 1]).write_bytes(b"untrusted archive")
+    monkeypatch.setattr(subprocess, "run", corrupt)
+    with pytest.raises(ValueError, match="checksum"):
+        gpu._binary("7.5", {}, log)
+    assert not list(tmp_path.rglob("cf-ef2"))
 
 
 def test_custom_saved_panel_scores_resumes_and_records_exact_inputs(tmp_path):

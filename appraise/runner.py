@@ -215,11 +215,11 @@ def _select_engine(settings, hardware, saved_engine=None):
         if not verified or not set(settings["sequences"].values()) <= set(spec["candidates"].values()):
             return settings, ("Automatic GPU selection is scoped to the exact published β₂AR nanobody construct and candidates. "
                               "Select an engine explicitly to evaluate your inputs, or score saved model structures.")
-    gpu = hardware.get("gpu") or {}
-    free_memory = str(gpu.get("memory.free", ""))
+    device = hardware.get("gpu") or {}
+    free_memory = str(device.get("memory.free", ""))
     if saved_engine == "colabfold":
         reason = "Resuming with the previously selected AlphaFold2-multimer v2 fallback."
-    elif (hardware.get("colab_release") and gpu.get("name") == "Tesla T4"
+    elif (hardware.get("colab_release") and device.get("name") == "Tesla T4"
           and free_memory.isdecimal() and int(free_memory) >= 4096):
         reason = "Selected the validated AlphaFold2-multimer v2 fallback for the β₂AR panel on a Colab T4."
     else:
