@@ -15,11 +15,22 @@ ColabFold 1.6.3 ran model 1 at seed 42, with templates and three recycles. The o
 
 This single matched model ran 1.99× faster. The [standalone CUDA case study](https://sokrypton.github.io/colabfold-cuda/) uses a different, single-chain AlphaFold2 workload. APPRAISE keeps Multimer v2 and enables [ColabFold’s fused kernels](https://github.com/sokrypton/ColabFold#faster-predictions-with-fused-kernels).
 
+The seed-42 check with one prediction in each order finished in 1,049.5 s including the weight download, live searches, model execution and scoring. The reverse order took 82.1 s in the model timer. Both structures and both confidence records passed their hash checks. APPRAISE produced four measurements, ranked Nb6B9 ahead of Nb80 and wrote the coverage and matrix files. ColabFold supplied per-chain pTM and pairwise ipTM. Its unavailable chain-to-rest ipTM stayed blank.
+
 ### Native ESMFold2-Fast
 
 The [pinned CUDA port](https://github.com/sokrypton/colabfold-cuda/blob/7ce5b8da10208c9011771d6c12215987fa8bc6e8/ef2/README.md) ran the released 6B Fast checkpoint. The int8 Fast weights and language-model adapter have matching file digests in both upstream revisions. Independent sampling implementations can give different structures even at the same seed.
 
 The first check used one prediction per order at seed 42. Both structures passed verification with chains A, B and C. All six chain rows had pLDDT, pTM and ipTM. APPRAISE generated the four measurements, ranking, coverage, matrix and confidence tables automatically. The first prediction took 263.4 s including weight downloads and the reverse order took 56.2 s with the weights cached. Peak observed GPU memory was 10,247 MiB. The initial build took 787 s. Skipping two unused input tools reduced the observed build to 532 s. These were separate builds on the same VM with other work in progress.
+
+The one-prediction-per-order check ranked Nb80 first. With five predictions per order at seeds 0–4, native CUDA ranked Nb6B9 first, as in the [earlier T4 JAX run](implementation-state.json). Both the number of predictions and seed changed between the short check and the ten-model run.
+
+| T4 run with weights cached | Time after setup | Median model command | Observed peak GPU memory | Nb6B9 ΔB |
+|---|---:|---:|---:|---:|
+| [Original JAX](results/colab-t4-esmfold2-fast-b2ar-two-ranking.csv) | 3,532.61 s | 343.73 s | 11,333 MiB | 29.92 |
+| [Native CUDA](results/colab-t4-native-esmfold2-fast-b2ar-two-ranking.csv) | 548.76 s | 48.64 s | 10,247 MiB | 15.79 |
+
+This was a 6.44× difference in elapsed time across separate Colab sessions. Both timings exclude setup. All ten native structures were distinct and passed chain and checksum checks, yielding 20 measurements. All 30 chain rows had pLDDT, pTM and ipTM. Resuming with the GPU hidden kept the run ID, all structure verification timestamps and the ranking file's SHA-256 unchanged. The two-binder test does not establish panel-wide accuracy or identical scores.
 
 For fresh jobs, [choose a local GPU implementation](binder-ranking.md#local-gpu-implementations). Use the archived measurements to reproduce the paper's ranking.
 
