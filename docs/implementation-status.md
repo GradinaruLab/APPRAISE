@@ -2,6 +2,8 @@
 
 ## Local GPU acceleration in APPRAISE 1.9.0
 
+The [PyPI wheel and source distribution](https://pypi.org/project/appraise/1.9.0/) matched the SHA-256 hashes from the [release workflow](https://github.com/xz-ding/APPRAISE/actions/runs/50417913628). The installed public wheel reproduced the two- and six-nanobody rankings from saved data. Both ranking CSVs matched the tested files byte for byte and were unchanged after resume. The [Colab launcher](https://colab.research.google.com/github/xz-ding/APPRAISE/blob/abcfbcfc91fd2a30af4e2e8793f25daf8f63fbb7/Colab_APPRAISE.ipynb) installs 1.9.0.
+
 On December 18, 2026, the [GPU candidate](https://github.com/xz-ding/APPRAISE/pull/27) was tested on a free Colab Tesla T4 with Python 3.13.18, CUDA 13.0 and the public three-chain, 554-residue β₂AR example. No JapanFold jobs were submitted.
 
 ### AlphaFold2-multimer v2
