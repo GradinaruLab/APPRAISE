@@ -11,9 +11,11 @@ from . import __version__
 from .nanobody_models import COLABFOLD_REV, PORT_VERSION
 
 
-def prepare(engine, folder):
+def prepare(engine, folder, *, acceleration=None):
     root = Path("/content") if Path("/content").is_dir() else Path(folder)
-    env = root / f"appraise-{__version__}-{engine}-py{sys.version_info.major}{sys.version_info.minor}"
+    native = engine == "esmfold2-fast" and acceleration == "cuda"
+    backend = f"{engine}-cuda" if native else engine
+    env = root / f"appraise-{__version__}-{backend}-py{sys.version_info.major}{sys.version_info.minor}"
     python = env / "bin/python"
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
@@ -47,7 +49,7 @@ def prepare(engine, folder):
             f"appraise[structures]=={__version__}",
         ]
     )
-    if engine in {"colabfold", "esmfold2-fast"}:
+    if engine in {"colabfold", "esmfold2-fast"} and not native:
         constraints = env / "colab-jax.txt"
         constraints.write_text("".join(f"{n}=={version(n)}\n" for n in ("jax", "jaxlib")))
         install = [python, "-m", "pip", "install", "--quiet", "-c", constraints]

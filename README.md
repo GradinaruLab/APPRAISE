@@ -12,6 +12,8 @@ Rank your protein binders against a receptor of your choice. APPRAISE models eac
 
 For more than 10 binders, we strongly recommend parallel JapanFold ESMFold2-Fast for speed. Its ranking accuracy is still experimental. For stability on longer runs, use JapanFold or a paid Colab GPU. Google charges for paid Colab compute. JapanFold bills its own API customers and provides the pricing used for the notebook’s estimate. [Compute estimates and GPU choices](https://github.com/xz-ding/APPRAISE/blob/main/docs/binder-ranking.md#preview-compute) · [Colab plans](https://colab.research.google.com/signup)
 
+On a Colab GPU, new AlphaFold2-multimer v2 jobs use fused kernels by default. For ESMFold2-Fast, try **Advanced settings and saved projects → GPU implementation → Native CUDA**. Choose **Original JAX** for the previous implementation. [GPU options and limitations](https://github.com/xz-ding/APPRAISE/blob/main/docs/binder-ranking.md#local-gpu-implementations)
+
 ## Python and command line
 
 Install the package and headless structure-scoring dependencies in Python 3.10 or newer.

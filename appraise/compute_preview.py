@@ -25,6 +25,7 @@ def estimates(
     quote_client=None,
     quote_hosted=True,
     self_pairs=False,
+    acceleration=None,
 ):
     lengths = sorted((len(sequence.replace(":", "")) for sequence in binders.values()), reverse=True)
     n = len(lengths)
@@ -46,7 +47,12 @@ def estimates(
     # Budget all GPUs at measured T4 speed until a run supplies its own timing.
     # Longer inputs use an explicit quadratic planning allowance above the 554-residue benchmark.
     length_factor = max(1.0, (maximum / 554) ** 2)
-    minutes = (5.7 if backend == "esmfold2-fast" else 5.0) * length_factor
+    # The CUDA estimate allows about a minute per cached prediction plus scoring.
+    # Keep the setup allowance for compilation and first-use weight downloads.
+    baseline = 5.0
+    if backend == "esmfold2-fast":
+        baseline = 1.1 if acceleration == "cuda" else 5.7
+    minutes = baseline * length_factor
     local_hours = ((10 + count * minutes * 0.75) / 60, (30 + count * minutes * 1.5) / 60)
     gpus = [
         dict(

@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import __version__
-from . import competition_inputs, japanfold, japanfold_run
+from . import competition_inputs, gpu, japanfold, japanfold_run
 from .nanobody import comparison, evaluate, ordered_inputs, panel, reference_measurements, resource
 from .nanobody_models import PROTOCOLS, predict, runtime
 from .run_files import matches as _current, read_json as _read, sha256 as _hash, write as _write, write_json as _json
@@ -49,6 +49,7 @@ class RunConfig:
     japanfold_model: str = "esmfold2-fast"
     japanfold_max_parallel_jobs: int = 1
     japanfold_max_spend_usd: str | float | None = None
+    acceleration: str = "auto"
 
     def __post_init__(self):
         if self.seed is None:
@@ -134,6 +135,11 @@ def _configuration(config):
     elif engine in {"saved", "reference"}:
         raise ValueError("Use b2ar-saved for archived structures or b2ar-reference for archived measurements.")
     protocol = PROTOCOLS.get(engine, {"engine": engine, "source": spec["source"]})
+    implementation = gpu.implementation(engine, config.acceleration)
+    if implementation == "fused":
+        protocol = dict(protocol, acceleration="fused", kernel_backend="auto")
+    elif implementation == "cuda":
+        protocol = dict(gpu.CUDA_PROTOCOL)
     settings = {"example": config.example, "engine": engine, "names": names, "self_pairs": full,
                 "sequences": {name: sequences[name] for name in names}, "receptor": receptor,
                 "predictions_per_input": config.predictions_per_input, "seed": config.seed, "protocol": protocol}
@@ -193,6 +199,9 @@ def _reason(engine):
 def _select_engine(settings, hardware, saved_engine=None):
     if settings["engine"] != "auto":
         reason = _reason(settings["engine"])
+        acceleration = settings["protocol"].get("acceleration")
+        if acceleration:
+            reason = f"{settings['protocol']['engine']} · {gpu.LABELS[acceleration]}. GPU results may differ from original JAX."
         if settings["engine"] == "japanfold":
             reason = f"{settings['protocol']['engine']}. {reason}"
         if settings["example"] == "custom" and settings["engine"] in {"colabfold", "esmfold2-fast"}:
@@ -206,11 +215,11 @@ def _select_engine(settings, hardware, saved_engine=None):
         if not verified or not set(settings["sequences"].values()) <= set(spec["candidates"].values()):
             return settings, ("Automatic GPU selection is scoped to the exact published β₂AR nanobody construct and candidates. "
                               "Select an engine explicitly to evaluate your inputs, or score saved model structures.")
-    gpu = hardware.get("gpu") or {}
-    free_memory = str(gpu.get("memory.free", ""))
+    device = hardware.get("gpu") or {}
+    free_memory = str(device.get("memory.free", ""))
     if saved_engine == "colabfold":
         reason = "Resuming with the previously selected AlphaFold2-multimer v2 fallback."
-    elif (hardware.get("colab_release") and gpu.get("name") == "Tesla T4"
+    elif (hardware.get("colab_release") and device.get("name") == "Tesla T4"
           and free_memory.isdecimal() and int(free_memory) >= 4096):
         reason = "Selected the validated AlphaFold2-multimer v2 fallback for the β₂AR panel on a Colab T4."
     else:
@@ -252,7 +261,7 @@ def _worker(args, log):
 
 
 def _prepare_structure(folder, scratch, job, names, index, settings, record, log, *,
-                       source_root=None, competition_args=(), hosted=None):
+                       source_root=None, competition_args=(), hosted=None, alignment_cache=None):
     engine = settings["engine"]
     source = record["identity"].get("source")
     sequence_list = [*(settings["sequences"][name] for name in names), settings["receptor"]["sequence"]]
@@ -310,10 +319,15 @@ def _prepare_structure(folder, scratch, job, names, index, settings, record, log
             raise RunIssue("gpu_unavailable", "New predictions require an attached NVIDIA GPU.",
                            "Connect a free Colab GPU and resume, or start b2ar-saved in a separate directory.", "blocked")
         distribution = "colabfold" if engine == "colabfold" else "alphafold3-colabfold"
-        if distribution not in runtime()["packages"]:
+        acceleration = settings["protocol"].get("acceleration")
+        if acceleration != "cuda" and distribution not in runtime()["packages"]:
             raise RunIssue("engine_missing", f"The selected engine requires {distribution}.",
                            "Run the candidate notebook setup for the selected engine, then resume.", "blocked")
         model_args = {"sequences": sequence_list} if settings["example"] == "custom" else {}
+        if acceleration:
+            model_args["acceleration"] = acceleration
+        if alignment_cache is not None:
+            model_args["alignment_cache"] = alignment_cache
         model, scores, usage = predict(engine, job, names, index, settings["seed"], scratch, log, **model_args)
         record["resources"] = usage
         data = model.read_bytes()
@@ -327,6 +341,8 @@ def _prepare_structure(folder, scratch, job, names, index, settings, record, log
     chains = _read(identity)
     if engine == "japanfold" and chains != expected_chains:
         raise ValueError("JapanFold structure chain IDs do not match the submitted protein chain IDs.")
+    if settings["protocol"].get("acceleration") == "cuda" and chains != expected_chains:
+        raise ValueError("Native ESMFold2 structure chain IDs do not match the submitted protein chain IDs.")
     if not valid_bytes:
         _write(target, data)
     record.update(structure_sha256=_hash(data), observed_chains=chains, chain_validation=validation_key(chains, _hash(data)),
@@ -448,6 +464,9 @@ def _execute(root, settings, manifest, result, report_progress, japanfold_api_ke
         quant_revision = manifest["quantification_revision"]
         for job, names in jobs.items():
             job_completed = 0
+            # At most one order's features are held in memory, never persisted.
+            alignment_cache = ({} if settings["protocol"].get("acceleration") == "fused"
+                               and settings["predictions_per_input"] > 1 else None)
             for i in range(settings["predictions_per_input"]):
                 key = f"{job}/{i + 1}"
                 hosted = None if hosted_outputs is None else hosted_outputs.get(key)
@@ -485,7 +504,8 @@ def _execute(root, settings, manifest, result, report_progress, japanfold_api_ke
                                             "scoring_mode": settings["receptor"].get("scoring_mode", "membrane")})
                         competition_args = ["--competition", competition]
                     structure = _prepare_structure(folder, Path(scratch), job, names, i, settings, sample, log,
-                                                   source_root=source_root, competition_args=competition_args, hosted=hosted)
+                                                   source_root=source_root, competition_args=competition_args,
+                                                   hosted=hosted, alignment_cache=alignment_cache)
                     if hosted and settings["protocol"]["model"] in japanfold.MSA_MODELS:
                         # Rebuild the report sidecar from the original verified artifacts
                         # on resume too. Never change JapanFold's archived files or receipts.
@@ -620,10 +640,13 @@ def run(config, *, progress=None, japanfold_api_key=None):
             manifest["previous_inference_revision"] = _RELEASE_132_INFERENCE
         # Keep validation/quantification edits independent of expensive inference.
         inference_revision = "b2ar-structure-v1/" + _revision("nanobody_models", "_esmfold2_port")
+        if settings["protocol"].get("acceleration") == "cuda":
+            inference_revision = "ef2-cuda-v1/" + _revision("nanobody_models", "gpu")
         if settings["engine"] == "japanfold":
             inference_revision = "japanfold-structure-v1/" + _revision("japanfold")
         previous = manifest.get("inference_revision")
         compatible = {_RELEASE_132_INFERENCE,
+                      "b2ar-structure-v1/6b12a8653d13c798786b7c7198006a819d7204fdf786bec83a7f29f253c935c0",
                       "b2ar-structure-v1/e708894b90035865eb87b6722a56343b32dfda7676827f9ebecc1093a95c544a",
                       "japanfold-structure-v1/bc89228d982ca646883692d585ac012b7686bc703dfec67d204b7fdd19e17e4d",
                       "japanfold-structure-v1/d1169254f649912ac445299c5d163c1159875713320e00fb7cb4d722545e6746",
@@ -674,6 +697,8 @@ def resume(run_dir, *, progress=None, japanfold_api_key=None, japanfold_max_para
         manifest = _read(root / "run_manifest.json")
         config = manifest["config"]
         config.setdefault("seed", manifest.get("settings", {}).get("seed", 0))
+        # Pre-acceleration projects always used the original JAX command.
+        config.setdefault("acceleration", "standard")
         config["output_dir"] = str(root)
         if config.get("candidates_csv"):
             config["candidates_csv"] = str(root / "candidates.csv")

@@ -30,6 +30,9 @@ def main(argv=None):
         cmd.add_argument("--preview", action="store_true", help="Validate settings and count jobs without starting a run")
         if name == "run":
             cmd.add_argument("--engine", default="auto", choices=["auto", "colabfold", "esmfold2-fast", "japanfold"])
+            cmd.add_argument("--acceleration", choices=["auto", "fast", "standard"], default="auto",
+                             help="Local GPU implementation. Auto uses fused kernels for ColabFold. "
+                                  "Fast opts ESMFold2-Fast into experimental native CUDA.")
             cmd.add_argument("--seed", type=int, help="Starting seed for fresh predictions (default: 42)")
             cmd.add_argument("--japanfold-model", choices=MODEL_NAMES, default="esmfold2-fast")
             _japanfold_limits(cmd, default_parallel=1)

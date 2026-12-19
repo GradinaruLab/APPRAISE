@@ -51,7 +51,8 @@ def runtime():
         if probe.returncode == 0 and probe.stdout.strip():
             result["gpu"] = dict(zip(fields, (field.strip() for field in probe.stdout.splitlines()[0].split(","))))
     result["packages"] = {}
-    for name in ("appraise", "pymol-open-source", "colabfold", "alphafold3-colabfold", "jax", "jaxlib",
+    for name in ("appraise", "pymol-open-source", "colabfold", "alphafold-colabfold", "colabfold-legacy-kernels",
+                 "colabfold-kernels", "alphafold3-colabfold", "jax", "jaxlib",
                  "jax-cuda12-plugin", "jax-cuda13-plugin", "numpy", "pandas", "dm-haiku", "huggingface-hub", "tokamax",
                  "nvidia-cuda-runtime-cu12", "nvidia-cuda-runtime-cu13", "openmm", "colabfold-binaries"):
         try:
@@ -80,6 +81,7 @@ def _checked_command(command, log, env=None):
         start = time.monotonic()
         oom_before = _host_oom_kills()
         env = dict(os.environ if env is None else env, PYTHONUNBUFFERED="1")
+        env.pop("JAPANFOLD_API_KEY", None)
         try:
             subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, check=True, env=env)
         except subprocess.CalledProcessError as exc:
@@ -147,7 +149,8 @@ def _ported_files(cache):
     return entry
 
 
-def predict(engine, job, names, index, base_seed, work, log, *, sequences=None):
+def predict(engine, job, names, index, base_seed, work, log, *, sequences=None, acceleration=None,
+            alignment_cache=None):
     """Produce exactly one identifiable structure for an ordered competition."""
     if sequences is None:
         spec = panel()
@@ -165,9 +168,43 @@ def predict(engine, job, names, index, base_seed, work, log, *, sequences=None):
                    "--model-type", "alphafold2_multimer_v2", "--templates", "--num-models", "1",
                    "--model-order", str(index + 1), "--num-seeds", "1", "--random-seed", str(base_seed),
                    "--num-recycle", "3", "--calc-extra-ptm", "--msa-mode", "mmseqs2_uniref_env"]
-        usage = _checked_command(command, log)
+        if acceleration == "fused":
+            command += ["--use-fast-kernels", "--kernel-backend", "auto"]
+            env = os.environ.copy()
+            if "JAX_COMPILATION_CACHE_DIR" not in env:
+                # Successive checkpoints run in separate interpreters. Only share
+                # compiled programs locally, never via a project or Drive folder.
+                cache = Path.home() / ".cache" / "appraise" / "colabfold-jax"
+                cache.mkdir(parents=True, mode=0o700, exist_ok=True)
+                env["JAX_COMPILATION_CACHE_DIR"] = str(cache)
+            # ColabFold's --msa-only writes the MSA and template features it
+            # consumes on a subsequent run. Only pass bytes between our own
+            # subprocesses for this ordered input. Never load a project pickle.
+            preparation = None
+            if alignment_cache is not None:
+                features = out / f"{job}.pickle"
+                key = (job, tuple(seqs))
+                if key not in alignment_cache:
+                    preparation = _checked_command(command + ["--msa-only"], log, env)
+                    if not features.is_file() or not features.stat().st_size:
+                        raise ValueError("ColabFold did not produce alignment and template features. Check run.log.")
+                    alignment_cache[key] = features.read_bytes()
+                else:
+                    out.mkdir(exist_ok=True)
+                    features.write_bytes(alignment_cache[key])
+            usage = _checked_command(command, log, env)
+            if alignment_cache is not None:
+                usage["alignment_reused"] = preparation is None
+                usage["alignment_seconds"] = preparation["elapsed_seconds"] if preparation else 0
+        else:
+            usage = _checked_command(command, log)
         products = list(out.glob(f"*_unrelaxed_rank_*_model_{index+1}_seed_*.pdb"))
         cofactors = list(out.glob("*_scores_rank_*.json"))
+    elif engine == "esmfold2-fast" and acceleration == "cuda":
+        from .gpu import predict_cuda
+
+        return predict_cuda(sequences, base_seed + index, path, log,
+                            runtime()["gpu"].get("compute_cap", ""), _checked_command)
     elif engine == "esmfold2-fast":
         if metadata.version("alphafold3-colabfold") != PORT_VERSION:
             raise ValueError(f"The candidate ColabFold2 route requires alphafold3-colabfold {PORT_VERSION}.")
